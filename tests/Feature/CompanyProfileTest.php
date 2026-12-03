@@ -89,6 +89,10 @@ class CompanyProfileTest extends TestCase
         $response->assertSee('Hubungi Kami');
         $response->assertSee('Mulai Chat WhatsApp');
         $response->assertSee('Informasi Bengkel');
+        $response->assertSee('@'.config('bengkel.instagram'));
+        $response->assertDontSee("{{ config('bengkel.instagram') }}");
+        $response->assertSee('@' . config('bengkel.instagram'));
+        $response->assertDontSee("{{ config('bengkel.instagram') }}");
     }
 
     public function test_nonexistent_route_returns_404(): void

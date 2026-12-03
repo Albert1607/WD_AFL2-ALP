@@ -103,7 +103,7 @@
                             <a href="https://instagram.com/{{ config('bengkel.instagram') }}"
                                target="_blank" rel="noopener noreferrer"
                                class="text-slate-400 hover:text-white transition-colors">
-                                @{{ config('bengkel.instagram') }}
+                                {{ '@' . config('bengkel.instagram') }}
                             </a>
                         </div>
                     </div>
