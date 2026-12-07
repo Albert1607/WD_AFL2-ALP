@@ -23,6 +23,8 @@ class AdminLayananTest extends TestCase
         $this->post(route('admin.layanan.store'), [])->assertRedirect(route('login'));
         $this->get(route('admin.layanan.edit', $layanan))->assertRedirect(route('login'));
         $this->put(route('admin.layanan.update', $layanan), [])->assertRedirect(route('login'));
+        $this->delete(route('admin.layanan.destroy', $layanan))->assertRedirect(route('login'));
+        $this->assertDatabaseHas('layanan', ['id' => $layanan->id]);
     }
 
     public function test_non_admin_users_receive_403_for_admin_layanan_routes(): void
@@ -34,6 +36,8 @@ class AdminLayananTest extends TestCase
         $this->actingAs($user)->post(route('admin.layanan.store'), [])->assertForbidden();
         $this->actingAs($user)->get(route('admin.layanan.edit', $layanan))->assertForbidden();
         $this->actingAs($user)->put(route('admin.layanan.update', $layanan), [])->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.layanan.destroy', $layanan))->assertForbidden();
+        $this->assertDatabaseHas('layanan', ['id' => $layanan->id]);
     }
 
     public function test_admin_action_links_are_only_visible_to_admins(): void
@@ -43,13 +47,13 @@ class AdminLayananTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->get(route('layanan.index'))->assertDontSee('Tambah Layanan');
-        $this->get(route('layanan.show', $layanan))->assertDontSee('Edit Layanan');
+        $this->get(route('layanan.show', $layanan))->assertDontSee('Edit Layanan')->assertDontSee('Hapus Layanan');
 
         $this->actingAs($regularUser)->get(route('layanan.index'))->assertDontSee('Tambah Layanan');
-        $this->actingAs($regularUser)->get(route('layanan.show', $layanan))->assertDontSee('Edit Layanan');
+        $this->actingAs($regularUser)->get(route('layanan.show', $layanan))->assertDontSee('Edit Layanan')->assertDontSee('Hapus Layanan');
 
         $this->actingAs($admin)->get(route('layanan.index'))->assertSee('Tambah Layanan');
-        $this->actingAs($admin)->get(route('layanan.show', $layanan))->assertSee('Edit Layanan');
+        $this->actingAs($admin)->get(route('layanan.show', $layanan))->assertSee('Edit Layanan')->assertSee('Hapus Layanan');
     }
 
     public function test_admin_can_view_create_layanan_page(): void
@@ -387,5 +391,53 @@ class AdminLayananTest extends TestCase
         $editResponse->assertOk();
         $editResponse->assertDontSee('<script>alert("xss")</script>', false);
         $editResponse->assertDontSee('<script>alert("body")</script>', false);
+    }
+
+    public function test_admin_can_delete_layanan_and_its_uploaded_image(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        $uploadedPath = UploadedFile::fake()->image('hapus.jpg')->store('layanan', 'public');
+        $layanan = Layanan::factory()->create([
+            'nama_layanan' => 'Servis Akan Dihapus',
+            'slug' => 'servis-akan-dihapus',
+            'gambar' => $uploadedPath,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.layanan.edit', $layanan))
+            ->assertOk()
+            ->assertSee('action="'.route('admin.layanan.destroy', $layanan).'"', false);
+
+        $response = $this->actingAs($admin)->delete(route('admin.layanan.destroy', $layanan));
+
+        $response->assertRedirect(route('layanan.index'));
+        $response->assertSessionHas('success', 'Layanan "Servis Akan Dihapus" berhasil dihapus.');
+        $this->assertDatabaseMissing('layanan', ['id' => $layanan->id]);
+        Storage::disk('public')->assertMissing($uploadedPath);
+    }
+
+    public function test_admin_can_delete_layanan_with_static_seeded_image(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $layanan = Layanan::factory()->create([
+            'nama_layanan' => 'Servis Seeded',
+            'gambar' => 'layanan-ganti-oli.jpg',
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('admin.layanan.destroy', $layanan));
+
+        $response->assertRedirect(route('layanan.index'));
+        $this->assertDatabaseMissing('layanan', ['id' => $layanan->id]);
+    }
+
+    public function test_deleting_nonexistent_layanan_returns_404(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->delete('/admin/layanan/tidak-ada')
+            ->assertNotFound();
     }
 }

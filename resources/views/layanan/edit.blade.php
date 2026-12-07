@@ -52,5 +52,35 @@
             @include('layanan._form', ['submitLabel' => 'Perbarui Layanan'])
         </form>
     </div>
+
+    {{-- Danger zone: Delete service --}}
+    <div class="border border-red-500/30 bg-red-500/5 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+            <h2 class="text-base font-bold text-red-300 font-heading">Hapus Layanan</h2>
+            <p class="text-xs text-slate-400">
+                Tindakan ini permanen dan juga akan menghapus ulasan yang terkait dengan layanan ini.
+            </p>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ route('admin.layanan.destroy', $layanan) }}"
+            onsubmit="return confirm('Yakin ingin menghapus layanan ini? Tindakan ini tidak dapat dibatalkan.');"
+            class="shrink-0"
+        >
+            @csrf
+            @method('DELETE')
+
+            <button
+                type="submit"
+                class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-5 py-2.5 transition-colors cursor-pointer"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+                Hapus Layanan
+            </button>
+        </form>
+    </div>
 </div>
 @endsection

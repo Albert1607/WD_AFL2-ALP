@@ -128,4 +128,22 @@ class LayananController extends Controller
             ->route('layanan.show', $layanan)
             ->with('success', 'Layanan berhasil diperbarui.');
     }
+
+    /**
+     * Remove the specified service from storage (admin only).
+     */
+    public function destroy(Layanan $layanan): RedirectResponse
+    {
+        $namaLayanan = $layanan->nama_layanan;
+
+        if ($layanan->gambar && str_starts_with($layanan->gambar, 'layanan/')) {
+            Storage::disk('public')->delete($layanan->gambar);
+        }
+
+        $layanan->delete();
+
+        return redirect()
+            ->route('layanan.index')
+            ->with('success', "Layanan \"{$namaLayanan}\" berhasil dihapus.");
+    }
 }
