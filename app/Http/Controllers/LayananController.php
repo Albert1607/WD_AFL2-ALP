@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreLayananRequest;
+use App\Http\Requests\UpdateLayananRequest;
 use App\Models\KategoriLayanan;
 use App\Models\Layanan;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LayananController extends Controller
 {
@@ -34,6 +38,41 @@ class LayananController extends Controller
     }
 
     /**
+     * Show the form for creating a new service (admin only).
+     */
+    public function create(): View
+    {
+        $categories = KategoriLayanan::orderBy('nama_kategori')->get();
+
+        return view('layanan.create', compact('categories'));
+    }
+
+    /**
+     * Store a newly created service in storage (admin only).
+     */
+    public function store(StoreLayananRequest $request): RedirectResponse
+    {
+        $data = $request->safe()->only([
+            'kategori_id',
+            'nama_layanan',
+            'slug',
+            'deskripsi',
+            'harga_mulai',
+            'estimasi_durasi',
+        ]);
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('layanan', 'public');
+        }
+
+        $layanan = Layanan::create($data);
+
+        return redirect()
+            ->route('layanan.show', $layanan)
+            ->with('success', 'Layanan baru berhasil ditambahkan.');
+    }
+
+    /**
      * Display a single service with its testimonials and related services.
      */
     public function show(string $slug): View
@@ -49,5 +88,44 @@ class LayananController extends Controller
             ->get();
 
         return view('layanan.show', compact('layanan', 'relatedLayanan'));
+    }
+
+    /**
+     * Show the form for editing the specified service (admin only).
+     */
+    public function edit(Layanan $layanan): View
+    {
+        $categories = KategoriLayanan::orderBy('nama_kategori')->get();
+
+        return view('layanan.edit', compact('layanan', 'categories'));
+    }
+
+    /**
+     * Update the specified service in storage (admin only).
+     */
+    public function update(UpdateLayananRequest $request, Layanan $layanan): RedirectResponse
+    {
+        $data = $request->safe()->only([
+            'kategori_id',
+            'nama_layanan',
+            'slug',
+            'deskripsi',
+            'harga_mulai',
+            'estimasi_durasi',
+        ]);
+
+        if ($request->hasFile('gambar')) {
+            if ($layanan->gambar && str_starts_with($layanan->gambar, 'layanan/')) {
+                Storage::disk('public')->delete($layanan->gambar);
+            }
+
+            $data['gambar'] = $request->file('gambar')->store('layanan', 'public');
+        }
+
+        $layanan->update($data);
+
+        return redirect()
+            ->route('layanan.show', $layanan)
+            ->with('success', 'Layanan berhasil diperbarui.');
     }
 }

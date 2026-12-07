@@ -6,14 +6,30 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
 
+    @if(session('success'))
+        <div class="border border-emerald-500/40 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-300" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+
     {{-- Page header --}}
-    <div class="fade-up space-y-3">
+    <div class="fade-up flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <x-section-title
             label="Layanan Kami"
             title='Semua <span class="text-brand-blue">Layanan</span> Servis Mobil'
             subtitle="Pilih kategori layanan yang Anda butuhkan. Semua dikerjakan oleh mekanik berpengalaman dengan sparepart original."
             align="left"
         />
+
+        @if(auth()->user()?->isAdmin())
+            <a href="{{ route('admin.layanan.create') }}"
+               class="shrink-0 inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold px-5 py-3 transition-colors shadow-lg shadow-blue-900/40">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Tambah Layanan
+            </a>
+        @endif
     </div>
 
     {{-- Category filter tabs --}}

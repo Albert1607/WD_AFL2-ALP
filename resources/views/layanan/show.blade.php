@@ -8,18 +8,36 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
 
+    @if(session('success'))
+        <div class="mb-8 border border-emerald-500/40 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-300" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-sm text-slate-500 mb-10 fade-up" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a>
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <a href="{{ route('layanan.index') }}" class="hover:text-white transition-colors">Layanan</a>
-        @if($layanan->kategori)
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-10 fade-up">
+        <nav class="flex items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            <a href="{{ route('layanan.index') }}?kategori={{ $layanan->kategori->slug }}" class="hover:text-white transition-colors">{{ $layanan->kategori->nama_kategori }}</a>
+            <a href="{{ route('layanan.index') }}" class="hover:text-white transition-colors">Layanan</a>
+            @if($layanan->kategori)
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <a href="{{ route('layanan.index') }}?kategori={{ $layanan->kategori->slug }}" class="hover:text-white transition-colors">{{ $layanan->kategori->nama_kategori }}</a>
+            @endif
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <span class="text-slate-300">{{ $layanan->nama_layanan }}</span>
+        </nav>
+
+        @if(auth()->user()?->isAdmin())
+            <a href="{{ route('admin.layanan.edit', $layanan) }}"
+               class="inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                Edit Layanan
+            </a>
         @endif
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="text-slate-300">{{ $layanan->nama_layanan }}</span>
-    </nav>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
 

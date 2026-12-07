@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\LayananFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Layanan extends Model
 {
+    /** @use HasFactory<LayananFactory> */
+    use HasFactory;
+
     protected $table = 'layanan';
 
     protected $fillable = [
@@ -57,10 +63,14 @@ class Layanan extends Model
     }
 
     /**
-     * Public URL of the service image stored in public/images/layanan.
+     * Public URL of the service image stored on the public disk or in public/images/layanan.
      */
     public function getGambarUrlAttribute(): string
     {
+        if ($this->gambar && str_starts_with($this->gambar, 'layanan/')) {
+            return Storage::disk('public')->url($this->gambar);
+        }
+
         $file = $this->gambar ?: 'layanan-default.jpg';
 
         return asset('images/layanan/'.rawurlencode($file));
