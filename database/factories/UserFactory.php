@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'username' => fake()->unique()->userName(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'is_admin' => false,
+            'role' => 'user',
             'remember_token' => Str::random(10),
         ];
     }
@@ -40,7 +40,7 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'is_admin' => true,
+            'role' => 'admin',
         ]);
     }
 

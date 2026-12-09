@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Layanan extends Model
 {
@@ -56,6 +55,10 @@ class Layanan extends Model
     #[Scope]
     protected function search(Builder $query, string $term): void
     {
+        if ($term === '') {
+            return;
+        }
+
         $pattern = "%{$term}%";
 
         $query->where(function (Builder $subQuery) use ($pattern): void {
@@ -89,7 +92,7 @@ class Layanan extends Model
     public function gambarUrl(): string
     {
         if ($this->gambar && str_starts_with($this->gambar, 'layanan/')) {
-            return Storage::disk('public')->url($this->gambar);
+            return asset('storage/'.$this->gambar);
         }
 
         $file = $this->gambar ?: 'layanan-default.jpg';

@@ -180,7 +180,7 @@
             id="gambar"
             type="file"
             name="gambar"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             aria-invalid="{{ $errors->has('gambar') ? 'true' : 'false' }}"
             @error('gambar') aria-describedby="gambar-error" @enderror
             class="w-full bg-white/5 border {{ $errors->has('gambar') ? 'border-red-500/70' : 'border-white/15' }} px-4 py-2.5 text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:border-0 file:text-xs file:font-semibold file:bg-brand-blue file:text-white hover:file:bg-blue-700 cursor-pointer"

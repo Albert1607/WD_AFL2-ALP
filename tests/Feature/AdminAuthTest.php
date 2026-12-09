@@ -118,15 +118,16 @@ class AdminAuthTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function test_is_admin_cannot_be_mass_assigned(): void
+    public function test_role_cannot_be_mass_assigned(): void
     {
         $user = User::create([
             'name' => 'Regular User',
             'username' => 'regular-user',
             'password' => 'secret123',
-            'is_admin' => true,
+            'role' => 'admin',
         ]);
 
+        $this->assertSame('user', $user->fresh()->role);
         $this->assertFalse($user->fresh()->isAdmin());
     }
 
@@ -140,11 +141,13 @@ class AdminAuthTest extends TestCase
 
         $defaultAdmin = User::where('username', 'admin@kardiputramotor.com')->firstOrFail();
 
+        $this->assertSame('admin', $defaultAdmin->role);
         $this->assertTrue($defaultAdmin->isAdmin());
         $this->assertTrue(Hash::check('password', $defaultAdmin->password));
 
         $secondAdmin = User::where('username', 'admin')->firstOrFail();
 
+        $this->assertSame('admin', $secondAdmin->role);
         $this->assertTrue($secondAdmin->isAdmin());
         $this->assertTrue(Hash::check('edric_ganteng', $secondAdmin->password));
     }

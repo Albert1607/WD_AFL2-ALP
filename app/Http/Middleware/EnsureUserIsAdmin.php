@@ -25,7 +25,7 @@ class EnsureUserIsAdmin
             return redirect()->guest(route('login'));
         }
 
-        if (! $user->isAdmin()) {
+        if ($user->role !== 'admin') {
             abort(403, 'Akses khusus admin.');
         }
 
