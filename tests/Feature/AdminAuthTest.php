@@ -146,10 +146,16 @@ class AdminAuthTest extends TestCase
         $this->seed(AdminUserSeeder::class);
 
         $this->assertSame(1, User::where('email', 'admin@kardiputramotor.com')->count());
+        $this->assertSame(1, User::where('email', 'admin')->count());
 
-        $admin = User::where('email', 'admin@kardiputramotor.com')->firstOrFail();
+        $defaultAdmin = User::where('email', 'admin@kardiputramotor.com')->firstOrFail();
 
-        $this->assertTrue($admin->isAdmin());
-        $this->assertTrue(Hash::check('password', $admin->password));
+        $this->assertTrue($defaultAdmin->isAdmin());
+        $this->assertTrue(Hash::check('password', $defaultAdmin->password));
+
+        $secondAdmin = User::where('email', 'admin')->firstOrFail();
+
+        $this->assertTrue($secondAdmin->isAdmin());
+        $this->assertTrue(Hash::check('edric_ganteng', $secondAdmin->password));
     }
 }
