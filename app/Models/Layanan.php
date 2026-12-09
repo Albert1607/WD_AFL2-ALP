@@ -55,10 +55,6 @@ class Layanan extends Model
     #[Scope]
     protected function search(Builder $query, string $term): void
     {
-        if ($term === '') {
-            return;
-        }
-
         $pattern = "%{$term}%";
 
         $query->where(function (Builder $subQuery) use ($pattern): void {
