@@ -67,7 +67,7 @@
 
             {{-- Service image --}}
             <div class="relative h-72 sm:h-96 glass-card overflow-hidden fade-up">
-                <img src="{{ $layanan->gambar_url }}"
+                <img src="{{ $layanan->gambarUrl() }}"
                      alt="Foto layanan {{ $layanan->nama_layanan }}"
                      class="w-full h-full object-cover"
                      width="800" height="384"
@@ -95,7 +95,7 @@
                         <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        Mulai dari <span class="text-brand-blue font-bold ml-1">{{ $layanan->harga_formatted }}</span>
+                        Mulai dari <span class="text-brand-blue font-bold ml-1">{{ $layanan->hargaFormatted() }}</span>
                     </span>
                 </div>
             </div>
@@ -129,7 +129,7 @@
             <div class="glass-card p-6 space-y-5 fade-up sticky top-24">
                 <div class="text-center space-y-1 pb-4 border-b border-white/8">
                     <div class="text-xs text-slate-500 uppercase tracking-wider">Harga Mulai</div>
-                    <div class="text-3xl font-extrabold text-brand-blue font-heading">{{ $layanan->harga_formatted }}</div>
+                    <div class="text-3xl font-extrabold text-brand-blue font-heading">{{ $layanan->hargaFormatted() }}</div>
                     <div class="text-xs text-slate-500">*Estimasi biaya sebelum inspeksi</div>
                 </div>
 

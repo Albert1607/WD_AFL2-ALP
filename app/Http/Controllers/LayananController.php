@@ -14,27 +14,32 @@ use Illuminate\Support\Facades\Storage;
 class LayananController extends Controller
 {
     /**
-     * Display all services, optionally filtered by category slug.
+     * Display paginated services, optionally filtered by category slug and search term.
      */
     public function index(Request $request): View
     {
-        $kategoriSlug = $request->query('kategori');
+        $rawKategori = $request->query('kategori');
+        $kategoriSlug = is_string($rawKategori) ? trim($rawKategori) : null;
 
-        $categories = KategoriLayanan::with(['layanan'])->get();
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
+
+        $categories = KategoriLayanan::withCount('layanan')->get();
 
         $activeKategori = $kategoriSlug
             ? $categories->firstWhere('slug', $kategoriSlug)
             : null;
 
-        $layananQuery = Layanan::with('kategori');
+        $layananQuery = Layanan::with('kategori')
+            ->orderBy('id');
 
         if ($activeKategori) {
-            $layananQuery->where('kategori_id', $activeKategori->id);
+            $layananQuery->whereBelongsTo($activeKategori, 'kategori');
         }
 
-        $layanan = $layananQuery->get();
+        $layanan = $layananQuery->search($search)->paginate(6)->withQueryString();
 
-        return view('layanan.index', compact('categories', 'layanan', 'activeKategori'));
+        return view('layanan.index', compact('categories', 'layanan', 'activeKategori', 'search'));
     }
 
     /**

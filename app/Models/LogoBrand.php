@@ -16,7 +16,7 @@ class LogoBrand extends Model
     /**
      * Public URL of the logo image stored in public/images/logo-brand.
      */
-    public function getLogoUrlAttribute(): string
+    public function logoUrl(): string
     {
         return asset('images/logo-brand/'.rawurlencode($this->logo));
     }

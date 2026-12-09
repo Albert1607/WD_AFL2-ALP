@@ -165,7 +165,7 @@
         @if($isEdit)
             <div class="flex items-center gap-4 p-3 bg-white/4 border border-white/10">
                 <img
-                    src="{{ $layanan->gambar_url }}"
+                    src="{{ $layanan->gambarUrl() }}"
                     alt="Foto saat ini untuk {{ $layanan->nama_layanan }}"
                     class="w-24 h-16 object-cover shrink-0 border border-white/10"
                 >

@@ -32,21 +32,60 @@
         @endif
     </div>
 
+    {{-- Search form --}}
+    <form method="GET" action="{{ route('layanan.index') }}" role="search" class="fade-up">
+        @if($activeKategori)
+            <input type="hidden" name="kategori" value="{{ $activeKategori->slug }}">
+        @endif
+        <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+                <label for="search-layanan" class="sr-only">Cari layanan servis</label>
+                <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                </svg>
+                <input
+                    id="search-layanan"
+                    type="search"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Cari layanan servis (contoh: oli, rem, tune up, AC)..."
+                    class="w-full bg-white/5 border border-white/15 pl-11 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:border-brand-blue focus:outline-none transition-colors"
+                >
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    type="submit"
+                    class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3 transition-colors shadow-lg shadow-blue-900/40 cursor-pointer"
+                >
+                    Cari
+                </button>
+                @if($search !== '')
+                    <a
+                        href="{{ route('layanan.index', array_filter(['kategori' => $activeKategori?->slug])) }}"
+                        class="inline-flex items-center justify-center px-4 py-3 text-sm font-medium text-slate-300 glass-card hover:text-white hover:bg-white/12 transition-colors"
+                    >
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </div>
+    </form>
+
     {{-- Category filter tabs --}}
     <nav class="flex flex-wrap gap-2 fade-up" aria-label="Filter kategori layanan">
-        <a href="{{ route('layanan.index') }}"
+        <a href="{{ route('layanan.index', array_filter(['search' => $search !== '' ? $search : null])) }}"
            class="px-4 py-2 text-sm font-medium transition-all duration-200
                   {{ !$activeKategori ? 'bg-brand-blue text-white shadow-lg shadow-blue-900/40' : 'glass-card text-slate-400 hover:text-white hover:bg-white/12' }}">
             Semua Layanan
         </a>
         @foreach($categories as $kategori)
-            <a href="{{ route('layanan.index') }}?kategori={{ $kategori->slug }}"
+            <a href="{{ route('layanan.index', array_filter(['kategori' => $kategori->slug, 'search' => $search !== '' ? $search : null])) }}"
                class="px-4 py-2 text-sm font-medium transition-all duration-200
                       {{ $activeKategori?->id === $kategori->id
                            ? 'bg-brand-blue text-white shadow-lg shadow-blue-900/40'
                            : 'glass-card text-slate-400 hover:text-white hover:bg-white/12' }}">
                 {{ $kategori->nama_kategori }}
-                <span class="ml-1 text-xs opacity-60">({{ $kategori->layanan->count() }})</span>
+                <span class="ml-1 text-xs opacity-60">({{ $kategori->layanan_count }})</span>
             </a>
         @endforeach
     </nav>
@@ -66,13 +105,29 @@
         </div>
     @endif
 
+    {{-- Search result summary --}}
+    @if($search !== '')
+        <p class="text-sm text-slate-400 fade-up" role="status">
+            Menampilkan <span class="font-semibold text-white">{{ $layanan->total() }}</span> hasil pencarian untuk
+            <span class="font-semibold text-white">"{{ $search }}"</span>@if($activeKategori) dalam kategori <span class="font-semibold text-white">{{ $activeKategori->nama_kategori }}</span>@endif.
+        </p>
+    @endif
+
     {{-- Services grid --}}
     @if($layanan->isEmpty())
-        <div class="glass-card p-12 text-center">
-            <svg class="w-12 h-12 text-slate-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="glass-card p-12 text-center space-y-4">
+            <svg class="w-12 h-12 text-slate-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            <p class="text-slate-400">Tidak ada layanan dalam kategori ini.</p>
+            @if($search !== '')
+                <p class="text-slate-400">Tidak ada layanan yang cocok dengan "{{ $search }}".</p>
+                <a href="{{ route('layanan.index', array_filter(['kategori' => $activeKategori?->slug])) }}"
+                   class="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue hover:text-blue-400 transition-colors">
+                    Tampilkan semua layanan
+                </a>
+            @else
+                <p class="text-slate-400">Tidak ada layanan dalam kategori ini.</p>
+            @endif
         </div>
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -82,6 +137,13 @@
                 </div>
             @endforeach
         </div>
+
+        {{-- Pagination --}}
+        @if($layanan->hasPages())
+            <div class="fade-up pt-2">
+                {{ $layanan->links('vendor.pagination.dark') }}
+            </div>
+        @endif
     @endif
 
     {{-- CTA --}}

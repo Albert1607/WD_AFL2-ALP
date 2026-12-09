@@ -121,7 +121,7 @@ class AdminLayananTest extends TestCase
         $this->assertNotNull($created);
         $response->assertRedirect(route('layanan.show', $created));
         $this->assertNull($created->gambar);
-        $this->assertStringEndsWith('images/layanan/layanan-default.jpg', $created->gambar_url);
+        $this->assertStringEndsWith('images/layanan/layanan-default.jpg', $created->gambarUrl());
     }
 
     public function test_admin_can_view_edit_layanan_page(): void

@@ -22,7 +22,7 @@ class LogoBrandTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('alt="Logo Merek Uji"', false);
-        $response->assertSee($brand->logo_url, false);
+        $response->assertSee($brand->logoUrl(), false);
     }
 
     public function test_seeder_creates_all_logo_files_that_exist(): void

@@ -2,7 +2,7 @@
 @props(['layanan'])
 
 @php
-    $imageUrl  = $layanan->gambar_url;
+    $imageUrl  = $layanan->gambarUrl();
     $detailUrl = route('layanan.show', $layanan->slug);
 @endphp
 
@@ -50,7 +50,7 @@
             <div>
                 <span class="text-[10px] text-slate-500 uppercase tracking-wide">Mulai dari</span>
                 <div class="text-brand-blue font-bold text-sm font-heading">
-                    {{ $layanan->harga_formatted }}
+                    {{ $layanan->hargaFormatted() }}
                 </div>
             </div>
             <a href="{{ $detailUrl }}"

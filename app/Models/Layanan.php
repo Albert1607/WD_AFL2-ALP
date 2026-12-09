@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\LayananFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +49,25 @@ class Layanan extends Model
     }
 
     /**
+     * Filter services matching a search term across name, description, or category name.
+     *
+     * @param  Builder<Layanan>  $query
+     */
+    #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        $pattern = "%{$term}%";
+
+        $query->where(function (Builder $subQuery) use ($pattern): void {
+            $subQuery->whereLike('nama_layanan', $pattern)
+                ->orWhereLike('deskripsi', $pattern)
+                ->orWhereHas('kategori', function (Builder $kategoriQuery) use ($pattern): void {
+                    $kategoriQuery->whereLike('nama_kategori', $pattern);
+                });
+        });
+    }
+
+    /**
      * Route model binding key.
      */
     public function getRouteKeyName(): string
@@ -57,7 +78,7 @@ class Layanan extends Model
     /**
      * Format harga_mulai as Indonesian Rupiah.
      */
-    public function getHargaFormattedAttribute(): string
+    public function hargaFormatted(): string
     {
         return 'Rp '.number_format((float) $this->harga_mulai, 0, ',', '.');
     }
@@ -65,7 +86,7 @@ class Layanan extends Model
     /**
      * Public URL of the service image stored on the public disk or in public/images/layanan.
      */
-    public function getGambarUrlAttribute(): string
+    public function gambarUrl(): string
     {
         if ($this->gambar && str_starts_with($this->gambar, 'layanan/')) {
             return Storage::disk('public')->url($this->gambar);
