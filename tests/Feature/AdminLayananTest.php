@@ -22,7 +22,7 @@ class AdminLayananTest extends TestCase
         $this->get(route('admin.layanan.create'))->assertRedirect(route('login'));
         $this->post(route('admin.layanan.store'), [])->assertRedirect(route('login'));
         $this->get(route('admin.layanan.edit', $layanan))->assertRedirect(route('login'));
-        $this->put(route('admin.layanan.update', $layanan), [])->assertRedirect(route('login'));
+        $this->post(route('admin.layanan.update', $layanan), [])->assertRedirect(route('login'));
         $this->delete(route('admin.layanan.destroy', $layanan))->assertRedirect(route('login'));
         $this->assertDatabaseHas('layanan', ['id' => $layanan->id]);
     }
@@ -35,7 +35,7 @@ class AdminLayananTest extends TestCase
         $this->actingAs($user)->get(route('admin.layanan.create'))->assertForbidden();
         $this->actingAs($user)->post(route('admin.layanan.store'), [])->assertForbidden();
         $this->actingAs($user)->get(route('admin.layanan.edit', $layanan))->assertForbidden();
-        $this->actingAs($user)->put(route('admin.layanan.update', $layanan), [])->assertForbidden();
+        $this->actingAs($user)->post(route('admin.layanan.update', $layanan), [])->assertForbidden();
         $this->actingAs($user)->delete(route('admin.layanan.destroy', $layanan))->assertForbidden();
         $this->assertDatabaseHas('layanan', ['id' => $layanan->id]);
     }
@@ -161,7 +161,7 @@ class AdminLayananTest extends TestCase
 
         $newImage = UploadedFile::fake()->image('new.png', 600, 400);
 
-        $response = $this->actingAs($admin)->put(route('admin.layanan.update', $layanan), [
+        $response = $this->actingAs($admin)->post(route('admin.layanan.update', $layanan), [
             'kategori_id' => $newKategori->id,
             'nama_layanan' => 'Layanan Baru Diperbarui',
             'slug' => 'layanan-tetap',
@@ -194,7 +194,7 @@ class AdminLayananTest extends TestCase
             'gambar' => 'layanan-ganti-oli.jpg',
         ]);
 
-        $response = $this->actingAs($admin)->put(route('admin.layanan.update', $layanan), [
+        $response = $this->actingAs($admin)->post(route('admin.layanan.update', $layanan), [
             'kategori_id' => $layanan->kategori_id,
             'nama_layanan' => 'Nama Baru',
             'slug' => 'slug-baru',
@@ -334,7 +334,7 @@ class AdminLayananTest extends TestCase
             ]);
 
         $this->actingAs($admin)
-            ->put(route('admin.layanan.update', $other), $payload)
+            ->post(route('admin.layanan.update', $other), $payload)
             ->assertSessionHasErrors([
                 'slug' => 'Slug layanan sudah digunakan. Gunakan nama atau slug lain.',
             ]);

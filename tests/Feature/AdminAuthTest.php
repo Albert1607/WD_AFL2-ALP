@@ -26,23 +26,23 @@ class AdminAuthTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Masuk ke Panel Admin');
-        $response->assertSee('name="email"', false);
+        $response->assertSee('name="username"', false);
         $response->assertSee('name="password"', false);
     }
 
     public function test_admin_can_log_in_and_is_redirected_to_intended_admin_page(): void
     {
         $admin = User::factory()->admin()->create([
-            'email' => 'admin@example.com',
-            'password' => Hash::make('secret123'),
+            'username' => 'admin',
+            'password' => Hash::make('edric_ganteng'),
         ]);
 
         // Visit an admin route first to store intended URL
         $this->get('/admin/layanan/create')->assertRedirect(route('login'));
 
         $response = $this->post('/login', [
-            'email' => 'admin@example.com',
-            'password' => 'secret123',
+            'username' => 'admin',
+            'password' => 'edric_ganteng',
         ]);
 
         $response->assertRedirect(route('admin.layanan.create'));
@@ -52,59 +52,49 @@ class AdminAuthTest extends TestCase
     public function test_login_fails_with_invalid_credentials(): void
     {
         User::factory()->admin()->create([
-            'email' => 'admin@example.com',
+            'username' => 'admin',
             'password' => Hash::make('secret123'),
         ]);
 
         $response = $this->from('/login')->post('/login', [
-            'email' => 'admin@example.com',
+            'username' => 'admin',
             'password' => 'wrong-password',
         ]);
 
         $response->assertRedirect('/login');
         $response->assertSessionHasErrors([
-            'email' => 'Email atau kata sandi yang Anda masukkan salah.',
+            'username' => 'Username atau kata sandi yang Anda masukkan salah.',
         ]);
         $this->assertGuest();
     }
 
-    public function test_login_validates_required_and_email_format_fields(): void
+    public function test_login_validates_required_fields(): void
     {
         $emptyResponse = $this->from('/login')->post('/login', []);
 
         $emptyResponse->assertRedirect('/login');
         $emptyResponse->assertSessionHasErrors([
-            'email' => 'Email wajib diisi.',
+            'username' => 'Username wajib diisi.',
             'password' => 'Kata sandi wajib diisi.',
-        ]);
-
-        $invalidEmailResponse = $this->from('/login')->post('/login', [
-            'email' => 'not-an-email',
-            'password' => 'secret123',
-        ]);
-
-        $invalidEmailResponse->assertRedirect('/login');
-        $invalidEmailResponse->assertSessionHasErrors([
-            'email' => 'Format email tidak valid.',
         ]);
     }
 
     public function test_login_is_rate_limited_after_too_many_attempts(): void
     {
         User::factory()->admin()->create([
-            'email' => 'throttle@example.com',
+            'username' => 'throttle-admin',
             'password' => Hash::make('secret123'),
         ]);
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->post('/login', [
-                'email' => 'throttle@example.com',
+                'username' => 'throttle-admin',
                 'password' => 'wrong-password',
             ])->assertStatus(302);
         }
 
         $this->post('/login', [
-            'email' => 'throttle@example.com',
+            'username' => 'throttle-admin',
             'password' => 'wrong-password',
         ])->assertStatus(429);
     }
@@ -132,7 +122,7 @@ class AdminAuthTest extends TestCase
     {
         $user = User::create([
             'name' => 'Regular User',
-            'email' => 'regular@example.com',
+            'username' => 'regular-user',
             'password' => 'secret123',
             'is_admin' => true,
         ]);
@@ -145,15 +135,15 @@ class AdminAuthTest extends TestCase
         $this->seed(AdminUserSeeder::class);
         $this->seed(AdminUserSeeder::class);
 
-        $this->assertSame(1, User::where('email', 'admin@kardiputramotor.com')->count());
-        $this->assertSame(1, User::where('email', 'admin')->count());
+        $this->assertSame(1, User::where('username', 'admin@kardiputramotor.com')->count());
+        $this->assertSame(1, User::where('username', 'admin')->count());
 
-        $defaultAdmin = User::where('email', 'admin@kardiputramotor.com')->firstOrFail();
+        $defaultAdmin = User::where('username', 'admin@kardiputramotor.com')->firstOrFail();
 
         $this->assertTrue($defaultAdmin->isAdmin());
         $this->assertTrue(Hash::check('password', $defaultAdmin->password));
 
-        $secondAdmin = User::where('email', 'admin')->firstOrFail();
+        $secondAdmin = User::where('username', 'admin')->firstOrFail();
 
         $this->assertTrue($secondAdmin->isAdmin());
         $this->assertTrue(Hash::check('edric_ganteng', $secondAdmin->password));

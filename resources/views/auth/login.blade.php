@@ -23,24 +23,24 @@
             @csrf
 
             <div class="flex flex-col gap-2">
-                <label for="email" class="text-sm font-medium text-slate-200">
-                    Email
+                <label for="username" class="text-sm font-medium text-slate-200">
+                    Username
                 </label>
                 <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value="{{ old('email') }}"
+                    id="username"
+                    type="text"
+                    name="username"
+                    value="{{ old('username') }}"
                     required
                     autofocus
-                    autocomplete="email"
-                    placeholder="admin@kardiputramotor.com"
-                    aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    @error('email') aria-describedby="email-error" @enderror
-                    class="w-full bg-white/5 border {{ $errors->has('email') ? 'border-red-500/70' : 'border-white/15' }} px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-brand-blue focus:outline-none transition-colors"
+                    autocomplete="username"
+                    placeholder="admin"
+                    aria-invalid="{{ $errors->has('username') ? 'true' : 'false' }}"
+                    @error('username') aria-describedby="username-error" @enderror
+                    class="w-full bg-white/5 border {{ $errors->has('username') ? 'border-red-500/70' : 'border-white/15' }} px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-brand-blue focus:outline-none transition-colors"
                 >
-                @error('email')
-                    <p id="email-error" class="text-xs text-red-400">{{ $message }}</p>
+                @error('username')
+                    <p id="username-error" class="text-xs text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 

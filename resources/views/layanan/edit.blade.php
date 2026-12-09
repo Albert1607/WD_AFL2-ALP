@@ -47,7 +47,6 @@
             novalidate
         >
             @csrf
-            @method('PUT')
 
             @include('layanan._form', ['submitLabel' => 'Perbarui Layanan'])
         </form>
