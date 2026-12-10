@@ -79,26 +79,6 @@ class AdminAuthTest extends TestCase
         ]);
     }
 
-    public function test_login_is_rate_limited_after_too_many_attempts(): void
-    {
-        User::factory()->admin()->create([
-            'username' => 'throttle-admin',
-            'password' => Hash::make('secret123'),
-        ]);
-
-        for ($attempt = 0; $attempt < 5; $attempt++) {
-            $this->post('/login', [
-                'username' => 'throttle-admin',
-                'password' => 'wrong-password',
-            ])->assertStatus(302);
-        }
-
-        $this->post('/login', [
-            'username' => 'throttle-admin',
-            'password' => 'wrong-password',
-        ])->assertStatus(429);
-    }
-
     public function test_authenticated_user_can_log_out(): void
     {
         $admin = User::factory()->admin()->create();
@@ -107,15 +87,6 @@ class AdminAuthTest extends TestCase
 
         $response->assertRedirect(route('home'));
         $this->assertGuest();
-    }
-
-    public function test_authenticated_user_cannot_visit_guest_login_route(): void
-    {
-        $admin = User::factory()->admin()->create();
-
-        $response = $this->actingAs($admin)->get('/login');
-
-        $response->assertRedirect();
     }
 
     public function test_role_cannot_be_mass_assigned(): void

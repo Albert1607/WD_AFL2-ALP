@@ -36,7 +36,7 @@ class LayananController extends Controller
             $layanan->whereBelongsTo($activeKategori, 'kategori');
         }
 
-        $layanan = $layanan->orderBy('id')->paginate(6)->withQueryString();
+        $layanan = $layanan->latest('id')->paginate(6)->withQueryString();
 
         return view('layanan.index', compact('categories', 'layanan', 'activeKategori', 'search'));
     }

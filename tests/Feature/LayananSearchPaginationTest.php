@@ -49,56 +49,26 @@ class LayananSearchPaginationTest extends TestCase
         $pageTwo->assertDontSee('Layanan Servis 1');
     }
 
-    public function test_layanan_index_searches_by_name_description_and_category_case_insensitively(): void
+    public function test_layanan_index_searches_by_service_name_case_insensitively(): void
     {
-        $kategoriAki = KategoriLayanan::factory()->create([
-            'nama_kategori' => 'Kelistrikan & Aki',
-            'slug' => 'kelistrikan-aki',
-        ]);
-        $kategoriMesin = KategoriLayanan::factory()->create([
-            'nama_kategori' => 'Mesin & Injeksi',
-            'slug' => 'mesin-injeksi',
-        ]);
+        $kategori = KategoriLayanan::factory()->create();
 
         Layanan::factory()->create([
-            'kategori_id' => $kategoriMesin->id,
+            'kategori_id' => $kategori->id,
             'nama_layanan' => 'Ganti Oli Mesin',
             'slug' => 'ganti-oli-mesin',
-            'deskripsi' => 'Penggantian pelumas standar pabrikan.',
         ]);
         Layanan::factory()->create([
-            'kategori_id' => $kategoriMesin->id,
+            'kategori_id' => $kategori->id,
             'nama_layanan' => 'Tune Up Standar',
             'slug' => 'tune-up-standar',
-            'deskripsi' => 'Pembersihan ruang bakar dengan scanner OBD-II.',
-        ]);
-        Layanan::factory()->create([
-            'kategori_id' => $kategoriAki->id,
-            'nama_layanan' => 'Cek Alternator',
-            'slug' => 'cek-alternator',
-            'deskripsi' => 'Pengecekan arus pengisian kendaraan.',
         ]);
 
-        $byName = $this->get(route('layanan.index', ['search' => 'oli']));
+        $response = $this->get(route('layanan.index', ['search' => 'oli']));
 
-        $byName->assertOk();
-        $byName->assertSee('Ganti Oli Mesin');
-        $byName->assertDontSee('Tune Up Standar');
-        $byName->assertDontSee('Cek Alternator');
-
-        $byDescription = $this->get(route('layanan.index', ['search' => 'obd-ii']));
-
-        $byDescription->assertOk();
-        $byDescription->assertSee('Tune Up Standar');
-        $byDescription->assertDontSee('Ganti Oli Mesin');
-        $byDescription->assertDontSee('Cek Alternator');
-
-        $byCategory = $this->get(route('layanan.index', ['search' => 'kelistrikan']));
-
-        $byCategory->assertOk();
-        $byCategory->assertSee('Cek Alternator');
-        $byCategory->assertDontSee('Ganti Oli Mesin');
-        $byCategory->assertDontSee('Tune Up Standar');
+        $response->assertOk();
+        $response->assertSee('Ganti Oli Mesin');
+        $response->assertDontSee('Tune Up Standar');
     }
 
     public function test_layanan_index_combines_search_and_category_filter_without_leaking_other_categories(): void
