@@ -331,7 +331,7 @@ class AdminLayananTest extends TestCase
             ->post(route('admin.layanan.store'), [...$basePayload, 'gambar' => $pdfFile])
             ->assertSessionHasErrors(['gambar']);
 
-        $oversizedImage = UploadedFile::fake()->image('besar.jpg')->size(3000);
+        $oversizedImage = UploadedFile::fake()->image('besar.jpg')->size(250);
         $this->actingAs($admin)
             ->post(route('admin.layanan.store'), [...$basePayload, 'gambar' => $oversizedImage])
             ->assertSessionHasErrors(['gambar']);

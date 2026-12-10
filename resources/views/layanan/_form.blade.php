@@ -159,7 +159,7 @@
     {{-- Gambar --}}
     <div class="flex flex-col gap-3 md:col-span-2">
         <label for="gambar" class="text-sm font-medium text-slate-200">
-            Foto Layanan <span class="text-xs text-slate-500 font-normal">(opsional, JPG/PNG/WEBP maks. 2 MB)</span>
+            Foto Layanan <span class="text-xs text-slate-500 font-normal">(opsional, JPG/PNG/WEBP maks. 200 KB)</span>
         </label>
 
         @if($isEdit)

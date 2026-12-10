@@ -68,7 +68,7 @@ class LayananController extends Controller
             'deskripsi' => 'required|string',
             'harga_mulai' => 'required|numeric|min:0',
             'estimasi_durasi' => 'required|string|max:100',
-            'gambar' => 'nullable|image|max:2048',
+            'gambar' => 'nullable|image|max:200',
         ]);
 
         unset($data['gambar']);
@@ -128,7 +128,7 @@ class LayananController extends Controller
             'deskripsi' => 'required|string',
             'harga_mulai' => 'required|numeric|min:0',
             'estimasi_durasi' => 'required|string|max:100',
-            'gambar' => 'nullable|image|max:2048',
+            'gambar' => 'nullable|image|max:200',
         ]);
 
         $old = $layanan->gambar;
