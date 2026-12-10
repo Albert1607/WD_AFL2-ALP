@@ -5,7 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\TestimoniController;
-use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\AdminOnly;
 use Illuminate\Support\Facades\Route;
 
 // Homepage
@@ -33,10 +33,18 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->name('logout');
 
 // Admin-only service management
-Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/layanan/create', [LayananController::class, 'create'])->name('layanan.create');
-    Route::post('/layanan', [LayananController::class, 'store'])->name('layanan.store');
-    Route::get('/layanan/{layanan}/edit', [LayananController::class, 'edit'])->name('layanan.edit');
-    Route::post('/layanan/{layanan}', [LayananController::class, 'update'])->name('layanan.update');
-    Route::delete('/layanan/{layanan}', [LayananController::class, 'destroy'])->name('layanan.destroy');
-});
+Route::get('/admin/layanan/create', [LayananController::class, 'create'])
+    ->middleware(['auth', AdminOnly::class])
+    ->name('admin.layanan.create');
+Route::post('/admin/layanan', [LayananController::class, 'store'])
+    ->middleware(['auth', AdminOnly::class])
+    ->name('admin.layanan.store');
+Route::get('/admin/layanan/{layanan}/edit', [LayananController::class, 'edit'])
+    ->middleware(['auth', AdminOnly::class])
+    ->name('admin.layanan.edit');
+Route::post('/admin/layanan/{layanan}', [LayananController::class, 'update'])
+    ->middleware(['auth', AdminOnly::class])
+    ->name('admin.layanan.update');
+Route::delete('/admin/layanan/{layanan}', [LayananController::class, 'destroy'])
+    ->middleware(['auth', AdminOnly::class])
+    ->name('admin.layanan.destroy');
