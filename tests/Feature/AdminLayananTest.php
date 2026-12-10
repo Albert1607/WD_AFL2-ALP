@@ -410,4 +410,30 @@ class AdminLayananTest extends TestCase
             ->delete('/admin/layanan/tidak-ada')
             ->assertNotFound();
     }
+
+    public function test_uploaded_layanan_image_can_be_served_via_fallback_storage_route(): void
+    {
+        Storage::fake('public');
+
+        $storedPath = UploadedFile::fake()->image('servis-rem.jpg', 400, 300)->store('layanan', 'public');
+        $filename = basename($storedPath);
+
+        $response = $this->get('/storage/layanan/'.$filename);
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertNotEmpty($response->streamedContent());
+    }
+
+    public function test_fallback_storage_route_returns_404_for_missing_or_invalid_files(): void
+    {
+        Storage::fake('public');
+
+        Storage::disk('public')->put('layanan/.hidden', 'secret');
+        Storage::disk('public')->put('other.jpg', 'outside');
+
+        $this->get('/storage/layanan/tidak-ada.jpg')->assertNotFound();
+        $this->get('/storage/layanan/.hidden')->assertNotFound();
+        $this->get('/storage/layanan/..other.jpg')->assertNotFound();
+    }
 }

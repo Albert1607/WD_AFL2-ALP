@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LayananController extends Controller
 {
@@ -165,5 +166,25 @@ class LayananController extends Controller
         return redirect()
             ->route('layanan.index')
             ->with('success', "Layanan \"{$namaLayanan}\" berhasil dihapus.");
+    }
+
+    /**
+     * Serve an uploaded service image from the public disk when no storage symlink is present.
+     */
+    public function image(string $filename): StreamedResponse
+    {
+        if (str_contains($filename, '..') || str_starts_with($filename, '.')) {
+            abort(404);
+        }
+
+        $path = 'layanan/'.$filename;
+
+        if (! Storage::disk('public')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($path, null, [
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
     }
 }

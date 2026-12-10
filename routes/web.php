@@ -13,6 +13,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Services
 Route::get('/layanan', [LayananController::class, 'index'])->name('layanan.index');
 Route::get('/layanan/{slug}', [LayananController::class, 'show'])->name('layanan.show');
+Route::get('/storage/layanan/{filename}', [LayananController::class, 'image'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('layanan.image');
 
 // Testimonials
 Route::get('/testimoni', [TestimoniController::class, 'index'])->name('testimoni.index');
