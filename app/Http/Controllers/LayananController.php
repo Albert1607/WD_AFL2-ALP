@@ -140,7 +140,7 @@ class LayananController extends Controller
 
         $layanan->update($data);
 
-        if ($request->hasFile('gambar') && $old && str_starts_with($old, 'layanan/')) {
+        if ($request->hasFile('gambar') && $old) {
             Storage::disk('public')->delete($old);
         }
 
