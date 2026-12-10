@@ -64,17 +64,6 @@
                 @enderror
             </div>
 
-            <label class="inline-flex items-center gap-2.5 text-sm text-slate-400 cursor-pointer select-none">
-                <input
-                    type="checkbox"
-                    name="remember"
-                    value="1"
-                    @checked(old('remember'))
-                    class="w-4 h-4 accent-brand-blue bg-white/5 border border-white/20"
-                >
-                <span>Ingat saya</span>
-            </label>
-
             <button
                 type="submit"
                 class="w-full bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3.5 transition-colors shadow-lg shadow-blue-900/40 cursor-pointer"

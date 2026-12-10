@@ -31,7 +31,7 @@ class LoginController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['username' => 'Username atau kata sandi yang Anda masukkan salah.'])
                 ->onlyInput('username');

@@ -28,6 +28,7 @@ class AdminAuthTest extends TestCase
         $response->assertSee('Masuk ke Panel Admin');
         $response->assertSee('name="username"', false);
         $response->assertSee('name="password"', false);
+        $response->assertDontSee('name="remember"', false);
     }
 
     public function test_admin_can_log_in_and_is_redirected_to_intended_admin_page(): void
