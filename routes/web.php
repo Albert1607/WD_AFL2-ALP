@@ -31,18 +31,10 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->name('logout');
 
 // Admin-only service management
-Route::get('/admin/layanan/create', [LayananController::class, 'create'])
-    ->middleware(['auth', AdminOnly::class])
-    ->name('admin.layanan.create');
-Route::post('/admin/layanan', [LayananController::class, 'store'])
-    ->middleware(['auth', AdminOnly::class])
-    ->name('admin.layanan.store');
-Route::get('/admin/layanan/{layanan}/edit', [LayananController::class, 'edit'])
-    ->middleware(['auth', AdminOnly::class])
-    ->name('admin.layanan.edit');
-Route::post('/admin/layanan/{layanan}', [LayananController::class, 'update'])
-    ->middleware(['auth', AdminOnly::class])
-    ->name('admin.layanan.update');
-Route::delete('/admin/layanan/{layanan}', [LayananController::class, 'destroy'])
-    ->middleware(['auth', AdminOnly::class])
-    ->name('admin.layanan.destroy');
+Route::middleware(['auth', AdminOnly::class])->group(function (): void {
+    Route::get('/admin/layanan/create', [LayananController::class, 'create'])->name('admin.layanan.create');
+    Route::post('/admin/layanan', [LayananController::class, 'store'])->name('admin.layanan.store');
+    Route::get('/admin/layanan/{layanan}/edit', [LayananController::class, 'edit'])->name('admin.layanan.edit');
+    Route::post('/admin/layanan/{layanan}', [LayananController::class, 'update'])->name('admin.layanan.update');
+    Route::delete('/admin/layanan/{layanan}', [LayananController::class, 'destroy'])->name('admin.layanan.destroy');
+});
