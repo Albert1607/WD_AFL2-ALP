@@ -68,7 +68,7 @@ class LayananController extends Controller
             'harga_mulai' => 'required|numeric|min:0',
             'estimasi_durasi' => 'required|string|max:100',
             'gambar' => 'nullable|image|max:200',
-        ]);
+        ], $this->layananValidationMessages());
 
         unset($data['gambar']);
 
@@ -128,7 +128,7 @@ class LayananController extends Controller
             'harga_mulai' => 'required|numeric|min:0',
             'estimasi_durasi' => 'required|string|max:100',
             'gambar' => 'nullable|image|max:200',
-        ]);
+        ], $this->layananValidationMessages());
 
         $old = $layanan->gambar;
 
@@ -185,5 +185,31 @@ class LayananController extends Controller
         return Storage::disk('public')->response($path, null, [
             'Cache-Control' => 'public, max-age=86400',
         ]);
+    }
+
+
+    private function layananValidationMessages(): array
+    {
+        return [
+            'kategori_id.required' => 'Kategori layanan wajib dipilih.',
+            'kategori_id.exists' => 'Kategori layanan yang dipilih tidak valid.',
+            'nama_layanan.required' => 'Nama layanan wajib diisi.',
+            'nama_layanan.string' => 'Nama layanan harus berupa teks.',
+            'nama_layanan.max' => 'Nama layanan maksimal 255 karakter.',
+            'slug.required' => 'Slug URL wajib diisi.',
+            'slug.string' => 'Slug URL harus berupa teks.',
+            'slug.max' => 'Slug URL maksimal 255 karakter.',
+            'slug.unique' => 'Slug URL sudah digunakan oleh layanan lain.',
+            'deskripsi.required' => 'Deskripsi layanan wajib diisi.',
+            'deskripsi.string' => 'Deskripsi layanan harus berupa teks.',
+            'harga_mulai.required' => 'Harga mulai wajib diisi.',
+            'harga_mulai.numeric' => 'Harga mulai harus berupa angka.',
+            'harga_mulai.min' => 'Harga mulai tidak boleh kurang dari 0.',
+            'estimasi_durasi.required' => 'Estimasi durasi wajib diisi.',
+            'estimasi_durasi.string' => 'Estimasi durasi harus berupa teks.',
+            'estimasi_durasi.max' => 'Estimasi durasi maksimal 100 karakter.',
+            'gambar.image' => 'Foto layanan harus berupa file gambar (JPG, PNG, WEBP, dll.).',
+            'gambar.max' => 'Ukuran foto layanan maksimal 200 KB.',
+        ];
     }
 }

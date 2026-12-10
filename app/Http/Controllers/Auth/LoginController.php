@@ -28,7 +28,10 @@ class LoginController extends Controller
             'password' => 'required|string',
         ], [
             'username.required' => 'Username wajib diisi.',
+            'username.string' => 'Username harus berupa teks.',
+            'username.max' => 'Username maksimal 255 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi harus berupa teks.',
         ]);
 
         if (! Auth::attempt($credentials)) {
