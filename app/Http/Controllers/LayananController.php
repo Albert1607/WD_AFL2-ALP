@@ -18,26 +18,25 @@ class LayananController extends Controller
      */
     public function index(Request $request): View
     {
-        $rawKategori = $request->query('kategori');
-        $kategoriSlug = is_string($rawKategori) ? trim($rawKategori) : null;
+        $kategoriSlug = $request->query('kategori');
 
         $rawSearch = $request->query('search');
         $search = is_string($rawSearch) ? trim($rawSearch) : '';
 
         $categories = KategoriLayanan::withCount('layanan')->get();
 
-        $activeKategori = $kategoriSlug
+        $activeKategori = is_string($kategoriSlug)
             ? $categories->firstWhere('slug', $kategoriSlug)
             : null;
 
-        $layananQuery = Layanan::with('kategori')
-            ->orderBy('id');
+        $layanan = Layanan::with('kategori')
+            ->where('nama_layanan', 'like', "%{$search}%");
 
         if ($activeKategori) {
-            $layananQuery->whereBelongsTo($activeKategori, 'kategori');
+            $layanan->whereBelongsTo($activeKategori, 'kategori');
         }
 
-        $layanan = $layananQuery->search($search)->paginate(6)->withQueryString();
+        $layanan = $layanan->orderBy('id')->paginate(6)->withQueryString();
 
         return view('layanan.index', compact('categories', 'layanan', 'activeKategori', 'search'));
     }
@@ -157,7 +156,7 @@ class LayananController extends Controller
     {
         $namaLayanan = $layanan->nama_layanan;
 
-        if ($layanan->gambar && str_starts_with($layanan->gambar, 'layanan/')) {
+        if ($layanan->gambar) {
             Storage::disk('public')->delete($layanan->gambar);
         }
 

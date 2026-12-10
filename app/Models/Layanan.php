@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\LayananFactory;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,25 +43,6 @@ class Layanan extends Model
     public function testimoni(): HasMany
     {
         return $this->hasMany(Testimoni::class, 'layanan_id');
-    }
-
-    /**
-     * Filter services matching a search term across name, description, or category name.
-     *
-     * @param  Builder<Layanan>  $query
-     */
-    #[Scope]
-    protected function search(Builder $query, string $term): void
-    {
-        $pattern = "%{$term}%";
-
-        $query->where(function (Builder $subQuery) use ($pattern): void {
-            $subQuery->whereLike('nama_layanan', $pattern)
-                ->orWhereLike('deskripsi', $pattern)
-                ->orWhereHas('kategori', function (Builder $kategoriQuery) use ($pattern): void {
-                    $kategoriQuery->whereLike('nama_kategori', $pattern);
-                });
-        });
     }
 
     /**

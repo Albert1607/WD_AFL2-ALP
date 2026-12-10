@@ -15,18 +15,8 @@ class EnsureUserIsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-
-        if (! $user) {
-            if ($request->expectsJson()) {
-                abort(401, 'Unauthenticated.');
-            }
-
-            return redirect()->guest(route('login'));
-        }
-
-        if ($user->role !== 'admin') {
-            abort(403, 'Akses khusus admin.');
+        if ($request->user()?->role !== 'admin') {
+            abort(403);
         }
 
         return $next($request);
