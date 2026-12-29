@@ -19,10 +19,16 @@ return [
     'phone' => '+6282329840652',
     'tel_office' => '(031) 7590586',
     'wa' => '6282329840652',
-    'gmaps' => 'https://maps.app.goo.gl/UTbZkoLiiiVQPBRGA',
+    'gmaps' => 'https://share.google/Ugity8jUVlAvoN22W',
     'hours' => [
         'weekday' => 'Senin – Sabtu: 08.00 – 16.00 WIB',
         'weekend' => 'Minggu: Tutup (Konsultasi via WA)',
+    ],
+
+    'bca' => [
+        'bank_name' => env('BENGKEL_BCA_BANK_NAME', 'BCA'),
+        'account_number' => env('BENGKEL_BCA_ACCOUNT_NUMBER', '0123456789'),
+        'account_name' => env('BENGKEL_BCA_ACCOUNT_NAME', 'Kardi Putra Motor'),
     ],
 
     'email' => 'info@kardiputramotor.com',
@@ -35,7 +41,7 @@ return [
     'stats' => [
         ['value' => '20+',   'label' => 'Tahun Pengalaman'],
         ['value' => '5.000+', 'label' => 'Mobil Diservis'],
-        ['value' => '4.6',   'label' => 'Rating Pelanggan'],
+        ['value' => '4.8',   'label' => 'Rating Pelanggan'],
         ['value' => '100%',  'label' => 'Sparepart Asli'],
     ],
 

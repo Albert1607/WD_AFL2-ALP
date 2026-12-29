@@ -7,16 +7,16 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed all 15 ERD_ALP_V5 tables in dependency order.
      */
     public function run(): void
     {
         $this->call([
             AdminUserSeeder::class,
-            KategoriLayananSeeder::class,
-            LayananSeeder::class,
-            TestimoniSeeder::class,
-            LogoBrandSeeder::class,
+            BrandAndVehicleSeeder::class,
+            CatalogSeeder::class,
+            SupplierAndPurchaseSeeder::class,
+            SalesAndTestimonialSeeder::class,
         ]);
     }
 }

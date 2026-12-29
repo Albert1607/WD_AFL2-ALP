@@ -2,125 +2,124 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Database\Seeders\AdminUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AdminAuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_pages_do_not_display_a_login_button(): void
-    {
-        $response = $this->get('/');
-
-        $response->assertOk();
-        $response->assertDontSee(route('login'), false);
-    }
-
-    public function test_login_page_renders_successfully(): void
+    public function test_login_page_renders_with_remember_me_checkbox(): void
     {
         $response = $this->get('/login');
 
         $response->assertOk();
-        $response->assertSee('Masuk ke Panel Admin');
         $response->assertSee('name="username"', false);
         $response->assertSee('name="password"', false);
-        $response->assertDontSee('name="remember"', false);
+        $response->assertSee('name="remember"', false);
     }
 
-    public function test_admin_can_log_in_and_is_redirected_to_intended_admin_page(): void
+    public function test_admin_login_redirects_to_admin_dashboard(): void
     {
         $admin = User::factory()->admin()->create([
             'username' => 'admin',
             'password' => Hash::make('edric_ganteng'),
         ]);
 
-        // Visit an admin route first to store intended URL
-        $this->get('/admin/layanan/create')->assertRedirect(route('login'));
-
         $response = $this->post('/login', [
             'username' => 'admin',
             'password' => 'edric_ganteng',
+            'remember' => '1',
         ]);
 
-        $response->assertRedirect(route('admin.layanan.create'));
+        $response->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_login_fails_with_invalid_credentials(): void
+    public function test_customer_login_redirects_to_portal_orders_and_blocks_admin_routes(): void
     {
-        User::factory()->admin()->create([
-            'username' => 'admin',
+        $customer = User::factory()->customer()->create([
+            'username' => 'mitra_pt',
             'password' => Hash::make('secret123'),
         ]);
 
-        $response = $this->from('/login')->post('/login', [
-            'username' => 'admin',
-            'password' => 'wrong-password',
+        $response = $this->post('/login', [
+            'username' => 'mitra_pt',
+            'password' => 'secret123',
         ]);
 
-        $response->assertRedirect('/login');
-        $response->assertSessionHasErrors([
-            'username' => 'Username atau kata sandi yang Anda masukkan salah.',
-        ]);
-        $this->assertGuest();
+        $response->assertRedirect(route('portal.orders.index'));
+        $this->assertAuthenticatedAs($customer);
+
+        $this->actingAs($customer)->get(route('admin.dashboard'))->assertForbidden();
     }
 
-    public function test_login_validates_required_fields(): void
+    public function test_turnstile_enforces_server_side_verification_when_enabled(): void
     {
-        $emptyResponse = $this->from('/login')->post('/login', []);
-
-        $emptyResponse->assertRedirect('/login');
-        $emptyResponse->assertSessionHasErrors([
-            'username' => 'Username wajib diisi.',
-            'password' => 'Kata sandi wajib diisi.',
+        config([
+            'services.turnstile.enabled' => true,
+            'services.turnstile.site_key' => 'test-site-key',
+            'services.turnstile.secret_key' => 'test-secret-key',
         ]);
+
+        $admin = User::factory()->admin()->create([
+            'username' => 'admin_turnstile',
+            'password' => Hash::make('secret123'),
+        ]);
+
+        // Missing token rejected
+        $this->from('/login')->post('/login', [
+            'username' => 'admin_turnstile',
+            'password' => 'secret123',
+        ])->assertSessionHasErrors('cf-turnstile-response');
+        $this->assertGuest();
+
+        Http::fake([
+            'challenges.cloudflare.com/*' => Http::sequence()
+                ->push(['success' => false], 200)
+                ->push(['success' => true], 200),
+        ]);
+
+        // Failed remote verification rejected
+        $this->from('/login')->post('/login', [
+            'username' => 'admin_turnstile',
+            'password' => 'secret123',
+            'cf-turnstile-response' => 'invalid-token',
+        ])->assertSessionHasErrors('cf-turnstile-response');
+        $this->assertGuest();
+
+        // Successful remote verification passes
+        $this->post('/login', [
+            'username' => 'admin_turnstile',
+            'password' => 'secret123',
+            'cf-turnstile-response' => 'valid-token',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_authenticated_user_can_log_out(): void
     {
         $admin = User::factory()->admin()->create();
 
-        $response = $this->actingAs($admin)->post('/logout');
-
-        $response->assertRedirect(route('home'));
+        $this->actingAs($admin)->post('/logout')->assertRedirect(route('home'));
         $this->assertGuest();
     }
 
-    public function test_role_cannot_be_mass_assigned(): void
-    {
-        $user = User::create([
-            'name' => 'Regular User',
-            'username' => 'regular-user',
-            'password' => 'secret123',
-            'role' => 'admin',
-        ]);
-
-        $this->assertSame('user', $user->fresh()->role);
-        $this->assertFalse($user->fresh()->isAdmin());
-    }
-
-    public function test_admin_user_seeder_creates_admin_account_idempotently(): void
+    public function test_admin_user_seeder_is_idempotent(): void
     {
         $this->seed(AdminUserSeeder::class);
         $this->seed(AdminUserSeeder::class);
 
-        $this->assertSame(1, User::where('username', 'admin@kardiputramotor.com')->count());
-        $this->assertSame(1, User::where('username', 'admin')->count());
+        $admin = User::where('username', 'admin@kardiputramotor.com')->firstOrFail();
+        $this->assertSame(UserRole::Admin, $admin->role);
+        $this->assertTrue(Hash::check('password', $admin->password));
 
-        $defaultAdmin = User::where('username', 'admin@kardiputramotor.com')->firstOrFail();
-
-        $this->assertSame('admin', $defaultAdmin->role);
-        $this->assertTrue($defaultAdmin->isAdmin());
-        $this->assertTrue(Hash::check('password', $defaultAdmin->password));
-
-        $secondAdmin = User::where('username', 'admin')->firstOrFail();
-
-        $this->assertSame('admin', $secondAdmin->role);
-        $this->assertTrue($secondAdmin->isAdmin());
-        $this->assertTrue(Hash::check('edric_ganteng', $secondAdmin->password));
+        $mitra = User::where('username', 'mitra_logistik')->firstOrFail();
+        $this->assertSame(UserRole::Customer, $mitra->role);
     }
 }

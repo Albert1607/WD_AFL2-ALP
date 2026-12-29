@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Rules\TurnstileToken;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -10,22 +12,18 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    /**
-     * Display the login form.
-     */
     public function create(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'username' => 'required|string|max:255',
-            'password' => 'required|string',
+        $validated = $request->validate([
+            'username' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
+            'remember' => ['nullable', 'boolean'],
+            'cf-turnstile-response' => [new TurnstileToken],
         ], [
             'username.required' => 'Username wajib diisi.',
             'username.string' => 'Username harus berupa teks.',
@@ -34,7 +32,22 @@ class LoginController extends Controller
             'password.string' => 'Kata sandi harus berupa teks.',
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        $remember = $request->boolean('remember');
+        $login = $validated['username'];
+
+        $attempted = Auth::attempt([
+            'username' => $login,
+            'password' => $validated['password'],
+        ], $remember);
+
+        if (! $attempted && filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $attempted = Auth::attempt([
+                'email' => $login,
+                'password' => $validated['password'],
+            ], $remember);
+        }
+
+        if (! $attempted) {
             return back()
                 ->withErrors(['username' => 'Username atau kata sandi yang Anda masukkan salah.'])
                 ->onlyInput('username');
@@ -42,12 +55,16 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('layanan.index'));
+        /** @var User $user */
+        $user = Auth::user();
+
+        if ($user->isAdmin()) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        return redirect()->intended(route('portal.orders.index'));
     }
 
-    /**
-     * Log the authenticated user out of the application.
-     */
     public function destroy(Request $request): RedirectResponse
     {
         Auth::logout();

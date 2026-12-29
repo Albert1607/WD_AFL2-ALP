@@ -22,7 +22,6 @@
                     </div>
                 </div>
                 <p class="text-sm text-slate-400 leading-relaxed">{{ config('bengkel.tagline') }}</p>
-                {{-- Social --}}
                 <div class="flex items-center gap-3">
                     <a href="https://instagram.com/{{ $ig }}"
                        target="_blank" rel="noopener noreferrer"
@@ -43,14 +42,14 @@
                 </div>
             </div>
 
-            {{-- Layanan Column --}}
+            {{-- Katalog Column --}}
             <div>
-                <h3 class="text-sm font-semibold text-white font-heading mb-5 uppercase tracking-wider">Layanan</h3>
+                <h3 class="text-sm font-semibold text-white font-heading mb-5 uppercase tracking-wider">Layanan &amp; Produk</h3>
                 <ul class="space-y-3 text-sm text-slate-400">
-                    <li><a href="{{ route('layanan.index') }}?kategori=perawatan-rutin" class="hover:text-white hover:pl-1 transition-all">Perawatan Rutin</a></li>
-                    <li><a href="{{ route('layanan.index') }}?kategori=mesin-injeksi" class="hover:text-white hover:pl-1 transition-all">Mesin &amp; Injeksi</a></li>
-                    <li><a href="{{ route('layanan.index') }}?kategori=kaki-kaki-rem" class="hover:text-white hover:pl-1 transition-all">Kaki-kaki &amp; Rem</a></li>
-                    <li><a href="{{ route('layanan.index') }}?kategori=kelistrikan-aki" class="hover:text-white hover:pl-1 transition-all">Kelistrikan &amp; Aki</a></li>
+                    <li><a href="{{ route('products.index', ['kategori' => 'perawatan-rutin']) }}" class="hover:text-white hover:pl-1 transition-all">Perawatan Rutin</a></li>
+                    <li><a href="{{ route('products.index', ['kategori' => 'mesin-injeksi']) }}" class="hover:text-white hover:pl-1 transition-all">Mesin &amp; Injeksi</a></li>
+                    <li><a href="{{ route('products.index', ['kategori' => 'kaki-kaki-rem']) }}" class="hover:text-white hover:pl-1 transition-all">Kaki-kaki &amp; Rem</a></li>
+                    <li><a href="{{ route('products.index', ['type' => 'GOODS']) }}" class="hover:text-white hover:pl-1 transition-all">Sparepart &amp; Oli</a></li>
                 </ul>
             </div>
 
@@ -106,7 +105,6 @@
             </div>
         </div>
 
-        {{-- Bottom bar --}}
         <div class="mt-12 pt-8 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <p>&copy; {{ date('Y') }} {{ config('bengkel.name') }}. Hak cipta dilindungi.</p>
         </div>

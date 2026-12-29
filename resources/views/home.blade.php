@@ -99,9 +99,9 @@
                         </svg>
                         Konsultasi via WhatsApp
                     </a>
-                    <a href="{{ route('layanan.index') }}"
+                    <a href="{{ route('products.index') }}"
                        class="inline-flex items-center justify-center gap-2 glass-card text-white font-semibold px-6 py-3.5 hover:bg-white/12 transition-all duration-200 hover:-translate-y-0.5">
-                        Lihat Semua Layanan
+                        Lihat Katalog Layanan &amp; Produk
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                         </svg>
@@ -214,17 +214,17 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($featuredLayanan as $layanan)
+            @foreach($featuredProducts as $product)
                 <div class="fade-up" style="transition-delay: {{ $loop->index * 80 }}ms">
-                    <x-service-card :layanan="$layanan" />
+                    <x-service-card :product="$product" />
                 </div>
             @endforeach
         </div>
 
         <div class="text-center fade-up">
-            <a href="{{ route('layanan.index') }}"
+            <a href="{{ route('products.index') }}"
                class="inline-flex items-center gap-2 glass-card px-8 py-3.5 text-white font-semibold hover:bg-white/12 transition-all duration-200 hover:-translate-y-0.5">
-                Lihat Semua Layanan
+                Lihat Semua Layanan &amp; Sparepart
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                 </svg>
@@ -372,7 +372,7 @@
             @foreach($brands as $brand)
                 <div class="brand-item w-24 h-12 sm:w-32 sm:h-14 lg:w-36 lg:h-16 p-2 flex items-center justify-center">
                     <img src="{{ $brand->logoUrl() }}"
-                         alt="Logo {{ $brand->nama_brand }}"
+                         alt="Logo {{ $brand->name }}"
                          class="max-h-8 sm:max-h-10 lg:max-h-12 max-w-full object-contain"
                          loading="lazy">
                 </div>

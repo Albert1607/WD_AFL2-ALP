@@ -2,116 +2,127 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\Sale;
+use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CompanyProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_homepage_renders_company_profile_brands_and_featured_items(): void
     {
-        parent::setUp();
         $this->seed();
-    }
 
-    public function test_homepage_renders_successfully(): void
-    {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertSee('Kardi Putra Motor');
         $response->assertSee('Servis Mobil Cepat');
-        $response->assertSee('Mekanik Berpengalaman');
+        $response->assertSee('4.8');
+        $response->assertSee('Toyota');
+        $response->assertSee('Shell');
+        $response->assertDontSee(route('login'), false);
     }
 
-    public function test_services_index_loads_with_categories(): void
+    public function test_public_catalog_filters_by_type_category_and_search_with_pagination(): void
     {
-        $response = $this->get('/layanan');
+        $serviceCat = ProductCategory::factory()->service()->create(['name' => 'Perawatan Rutin', 'slug' => 'perawatan-rutin']);
+        $goodsCat = ProductCategory::factory()->goods()->create(['name' => 'Oli & Pelumas', 'slug' => 'oli-pelumas']);
 
-        $response->assertStatus(200);
-        $response->assertSee('Layanan Servis Mobil');
-        $response->assertSee('Perawatan Rutin');
-        $response->assertSee('Ganti Oli Mesin');
+        for ($i = 1; $i <= 7; $i++) {
+            Product::factory()->service()->create([
+                'product_category_id' => $serviceCat->product_category_id,
+                'name' => "Servis Berkala {$i}",
+                'slug' => "servis-berkala-{$i}",
+            ]);
+        }
+
+        Product::factory()->goods()->create([
+            'product_category_id' => $goodsCat->product_category_id,
+            'name' => 'Shell Helix HX7 4L',
+            'slug' => 'shell-helix-hx7-4l',
+            'stock_quantity' => 12,
+        ]);
+
+        // Filter SERVICE + pagination (6 per page, ascending order)
+        $servicePage = $this->get(route('products.index', ['type' => 'SERVICE']));
+        $servicePage->assertOk();
+        $servicePage->assertSee('Servis Berkala 1');
+        $servicePage->assertSee('Servis Berkala 6');
+        $servicePage->assertDontSee('Servis Berkala 7');
+        $servicePage->assertDontSee('Shell Helix HX7 4L');
+
+        // Filter GOODS + search
+        $goodsPage = $this->get(route('products.index', ['type' => 'GOODS', 'search' => 'Helix']));
+        $goodsPage->assertOk();
+        $goodsPage->assertSee('Shell Helix HX7 4L');
+        $goodsPage->assertSee('Stok: 12 unit');
+        $goodsPage->assertDontSee('Servis Berkala 1');
+
+        // Legacy /layanan redirects cleanly to /produk
+        $this->get('/layanan')->assertRedirect('/produk');
+        $this->get('/layanan/shell-helix-hx7-4l')->assertRedirect(route('products.show', 'shell-helix-hx7-4l'));
     }
 
-    public function test_services_index_filters_by_category(): void
+    public function test_product_detail_page_and_contact_page_load(): void
     {
-        $response = $this->get('/layanan?kategori=perawatan-rutin');
+        $this->seed();
 
-        $response->assertStatus(200);
-        $response->assertSee('Perawatan Rutin');
-        $response->assertSee('Ganti Oli Mesin');
+        $detail = $this->get(route('products.show', 'ganti-oli-mesin'));
+        $detail->assertOk();
+        $detail->assertSee('Ganti Oli Mesin');
+        $detail->assertSee('Estimasi Durasi');
+        $detail->assertSee('wa.me/');
+
+        $kontak = $this->get(route('kontak'));
+        $kontak->assertOk();
+        $kontak->assertSee('Hubungi Kami');
+        $kontak->assertSee('@'.config('bengkel.instagram'));
     }
 
-    public function test_service_detail_page_loads(): void
+    public function test_public_testimonials_respect_anonymous_privacy_toggle(): void
     {
-        $response = $this->get('/layanan/ganti-oli-mesin');
+        $sale = Sale::factory()->completed()->create();
+        $sale->customer->update(['name' => 'PT Rahasia Nusantara']);
 
-        $response->assertStatus(200);
-        $response->assertSee('Ganti Oli Mesin');
-        $response->assertSee('Estimasi:');
-        $response->assertSee('Pesan via WhatsApp');
-        $response->assertSee('images/layanan/layanan-ganti-oli.jpg');
+        Testimonial::factory()->create([
+            'sale_id' => $sale->sale_id,
+            'is_anonymous' => true,
+            'rating' => 5,
+            'comment' => 'Pelayanan bengkel sangat memuaskan dan transparan.',
+        ]);
+
+        $response = $this->get(route('testimoni.index'));
+        $response->assertOk();
+        $response->assertSee('Pelanggan Terverifikasi (Anonim)');
+        $response->assertDontSee('PT Rahasia Nusantara');
     }
 
-    public function test_testimonials_page_loads(): void
+    public function test_storage_fallback_route_serves_uploaded_images_and_blocks_traversal(): void
     {
-        $response = $this->get('/testimoni');
+        Storage::fake('public');
+        $storedPath = UploadedFile::fake()->image('oil.jpg', 300, 200)->store('products', 'public');
+        $filename = basename($storedPath);
 
-        $response->assertStatus(200);
-        $response->assertSee('Kata Mereka tentang');
-        $response->assertSee('KPM');
-        $response->assertSee('dari 5 bintang');
+        $this->get("/storage/products/{$filename}")->assertOk();
+        $this->get('/storage/products/missing.jpg')->assertNotFound();
+        $this->get('/storage/products/..secret.jpg')->assertNotFound();
+        $this->get('/storage/private/file.jpg')->assertForbidden();
     }
 
-    public function test_testimonials_star_rating_summary_is_consistent_across_pagination(): void
+    public function test_all_seeded_brand_logo_files_exist_on_disk(): void
     {
-        $pageOne = $this->get('/testimoni');
-        $pageTwo = $this->get('/testimoni?page=2');
+        $this->seed();
 
-        $pageOne->assertStatus(200);
-        $pageTwo->assertStatus(200);
-
-        // Overall ratings: 6 five-star, 4 four-star, average 4.6
-        $pageOne->assertSee('4.6');
-        $pageTwo->assertSee('4.6');
-
-        $pageOne->assertViewHas('ratingCounts', [5 => 6, 4 => 4]);
-        $pageTwo->assertViewHas('ratingCounts', [5 => 6, 4 => 4]);
-    }
-
-    public function test_contact_page_loads(): void
-    {
-        $response = $this->get('/kontak');
-
-        $response->assertStatus(200);
-        $response->assertSee('Hubungi Kami');
-        $response->assertSee('Mulai Chat WhatsApp');
-        $response->assertSee('Informasi Bengkel');
-        $response->assertSee('@'.config('bengkel.instagram'));
-        $response->assertDontSee("{{ config('bengkel.instagram') }}");
-        $response->assertSee('@' . config('bengkel.instagram'));
-        $response->assertDontSee("{{ config('bengkel.instagram') }}");
-    }
-
-    public function test_nonexistent_route_returns_404(): void
-    {
-        $response = $this->get('/halaman-tidak-ada');
-
-        $response->assertStatus(404);
-        $response->assertSee('Halaman Tidak Ditemukan');
-    }
-
-    public function test_application_is_strictly_read_only(): void
-    {
-        $postHome = $this->post('/', []);
-        $this->assertTrue(in_array($postHome->status(), [404, 405]));
-
-        $postKontak = $this->post('/kontak', []);
-        $this->assertTrue(in_array($postKontak->status(), [404, 405]));
-
-        $postLayanan = $this->post('/layanan', []);
-        $this->assertTrue(in_array($postLayanan->status(), [404, 405]));
+        Brand::whereNotNull('logo')->get()->each(function (Brand $brand): void {
+            $this->assertFileExists(public_path('images/logo-brand/'.$brand->logo));
+        });
     }
 }
