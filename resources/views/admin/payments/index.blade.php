@@ -4,7 +4,7 @@
 
 @section('content')
 <div>
-    <h1 class="text-2xl font-bold text-white font-heading">Verifikasi Pembayaran &amp; Notifikasi wa.me</h1>
+    <h1 class="text-2xl font-bold text-white font-heading">Verifikasi Pembayaran &amp; Notifikasi WhatsApp</h1>
     <p class="text-sm text-slate-400">Periksa bukti transfer BCA (maks. 2x bayar: Deposit &amp; Pelunasan), verifikasi atomik, lalu kirim notifikasi WhatsApp otomatis.</p>
 </div>
 
@@ -96,7 +96,7 @@
 
             @if($draftWaMessage)
                 <div class="bg-white/5 border border-white/10 p-4 space-y-1.5">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Pesan wa.me Otomatis:</div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Pesan WhatsApp Otomatis:</div>
                     <p class="text-xs text-slate-300 leading-relaxed">"{{ $draftWaMessage }}"</p>
                 </div>
             @endif

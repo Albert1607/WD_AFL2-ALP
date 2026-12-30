@@ -1,6 +1,6 @@
-@extends('layouts.portal')
+@extends(auth()->user()->portalLayout())
 
-@section('title', 'Riwayat Servis ' . $vehicle->license_plate . ' – Portal Mitra KPM')
+@section('title', 'Riwayat Servis ' . $vehicle->license_plate . ' – ' . config('bengkel.name'))
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4">

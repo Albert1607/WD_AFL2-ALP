@@ -1,6 +1,6 @@
-@extends('layouts.portal')
+@extends(auth()->user()->portalLayout())
 
-@section('title', 'Edit Kendaraan – Portal Mitra KPM')
+@section('title', 'Edit Kendaraan – ' . config('bengkel.name'))
 
 @section('content')
 <div class="max-w-xl glass-card p-6 space-y-5">

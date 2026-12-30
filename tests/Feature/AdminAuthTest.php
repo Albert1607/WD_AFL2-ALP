@@ -41,22 +41,33 @@ class AdminAuthTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_customer_login_redirects_to_portal_orders_and_blocks_admin_routes(): void
+    public function test_customer_login_redirects_to_client_or_mitra_dashboard_and_blocks_admin_routes(): void
     {
-        $customer = User::factory()->customer()->create([
+        $client = User::factory()->customer()->create([
+            'username' => 'pelanggan_biasa',
+            'password' => Hash::make('secret123'),
+        ]);
+
+        $this->post('/login', [
+            'username' => 'pelanggan_biasa',
+            'password' => 'secret123',
+        ])->assertRedirect(route('portal.client.dashboard'));
+        $this->assertAuthenticatedAs($client);
+        $this->actingAs($client)->get(route('admin.dashboard'))->assertForbidden();
+
+        $this->post('/logout');
+
+        $mitra = User::factory()->mitra()->create([
             'username' => 'mitra_pt',
             'password' => Hash::make('secret123'),
         ]);
 
-        $response = $this->post('/login', [
+        $this->post('/login', [
             'username' => 'mitra_pt',
             'password' => 'secret123',
-        ]);
-
-        $response->assertRedirect(route('portal.orders.index'));
-        $this->assertAuthenticatedAs($customer);
-
-        $this->actingAs($customer)->get(route('admin.dashboard'))->assertForbidden();
+        ])->assertRedirect(route('portal.mitra.dashboard'));
+        $this->assertAuthenticatedAs($mitra);
+        $this->actingAs($mitra)->get(route('admin.dashboard'))->assertForbidden();
     }
 
     public function test_turnstile_enforces_server_side_verification_when_enabled(): void

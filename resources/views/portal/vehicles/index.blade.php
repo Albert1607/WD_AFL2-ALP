@@ -1,12 +1,12 @@
-@extends('layouts.portal')
+@extends(auth()->user()->portalLayout())
 
-@section('title', 'Garasi Armada – Portal Mitra KPM')
+@section('title', (auth()->user()->isMitra() ? 'Garasi Armada' : 'Mobil Saya') . ' – ' . config('bengkel.name'))
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-white font-heading">Garasi Armada Perusahaan</h1>
-        <p class="text-sm text-slate-400">Kelola daftar kendaraan armada Anda dan buka bukti riwayat servis permanen per plat nomor.</p>
+        <h1 class="text-2xl font-bold text-white font-heading">{{ auth()->user()->isMitra() ? 'Garasi Armada Perusahaan' : 'Garasi Mobil Saya' }}</h1>
+        <p class="text-sm text-slate-400">Kelola daftar kendaraan Anda dan buka bukti riwayat servis permanen per plat nomor.</p>
     </div>
     <a href="{{ route('portal.bookings.create') }}" class="bg-brand-blue hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5">
         + Buat Booking Servis

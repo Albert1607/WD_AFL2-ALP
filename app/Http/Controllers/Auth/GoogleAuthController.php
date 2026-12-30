@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\CustomerType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -54,6 +55,12 @@ class GoogleAuthController extends Controller
                 ->withErrors(['username' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi Admin Kardi Putra Motor.']);
         }
 
+        if ($user && $user->isMitra()) {
+            return redirect()
+                ->route('login')
+                ->withErrors(['username' => 'Akun Mitra Perusahaan wajib masuk menggunakan Email dan Kata Sandi manual (tidak menggunakan login Google).']);
+        }
+
         if ($user) {
             $user->google_id = $googleId;
             if ($avatar) {
@@ -71,6 +78,7 @@ class GoogleAuthController extends Controller
                 'password' => Hash::make(Str::random(32)),
             ]);
             $user->role = UserRole::Customer;
+            $user->customer_type = CustomerType::Personal;
             $user->email_verified_at = now();
             $user->save();
         }
@@ -82,7 +90,7 @@ class GoogleAuthController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        $redirect = redirect()->intended(route('portal.orders.index'));
+        $redirect = redirect()->intended(route('portal.client.dashboard'));
 
         if (! $user->phone_number) {
             $redirect->with('success', 'Berhasil masuk dengan Google! Lengkapi Nomor WhatsApp Anda di Profil atau saat booking agar notifikasi servis terkirim lancar.');

@@ -75,11 +75,16 @@ Route::get('/payments/{payment}/proof', [PaymentProofController::class, 'show'])
     ->middleware('auth')
     ->name('payments.proof');
 
-// ─── Customer Mitra Portal (W-05, W-06, W-08, W-10, W-11, W-15) ─────────────
+// ─── Customer & Mitra Portal (W-05, W-06, W-08, W-10, W-11, W-15) ──────────
+Route::middleware(['auth', CustomerOnly::class])->group(function () {
+    Route::get('/mitra/dashboard', [PortalOrderController::class, 'mitraDashboard'])->name('portal.mitra.dashboard');
+});
+
 Route::prefix('portal')
     ->name('portal.')
     ->middleware(['auth', CustomerOnly::class])
     ->group(function () {
+        Route::get('/dashboard', [PortalOrderController::class, 'clientDashboard'])->name('client.dashboard');
         Route::get('/orders', [PortalOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{sale}', [PortalOrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{sale}/payments', [PortalPaymentController::class, 'store'])->name('orders.payments.store');

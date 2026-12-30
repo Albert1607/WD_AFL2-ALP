@@ -1,6 +1,6 @@
-@extends('layouts.portal')
+@extends(auth()->user()->portalLayout())
 
-@section('title', 'Booking Servis Online – Portal Mitra KPM')
+@section('title', 'Booking Servis Online – ' . config('bengkel.name'))
 
 @section('content')
 <div class="max-w-3xl mx-auto glass-card p-6 sm:p-8 space-y-6">
@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-white font-heading">Buat Booking Servis Baru</h1>
         </div>
         <a href="{{ $csWaUrl }}" target="_blank" rel="noopener noreferrer" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-4 py-2">
-            Tanya Estimasi CS via wa.me
+            Tanya Estimasi CS via WhatsApp
         </a>
     </div>
 

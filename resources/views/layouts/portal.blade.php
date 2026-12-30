@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>@yield('title', 'Portal Mitra – ' . config('bengkel.name'))</title>
+    <title>@yield('title', 'Portal Mitra Perusahaan – ' . config('bengkel.name'))</title>
     <link rel="icon" type="image/jpeg" href="{{ asset('images/global/logo-kardiputramotor.jpeg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,15 +22,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-4">
                 <div class="flex items-center gap-6">
-                    <a href="{{ route('portal.orders.index') }}" class="flex items-center gap-3">
-                        <span class="px-2.5 py-1 bg-brand-blue text-white text-xs font-extrabold font-heading tracking-wider">{{ config('bengkel.short') }}</span>
-                        <span class="text-sm font-bold text-white font-heading">Portal Mitra Perusahaan</span>
+                    <a href="{{ route('portal.mitra.dashboard') }}" class="flex items-center gap-3">
+                        <span class="px-2.5 py-1 bg-brand-blue text-white text-xs font-extrabold font-heading tracking-wider">MITRA</span>
+                        <div class="leading-tight">
+                            <span class="block text-sm font-bold text-white font-heading">Portal Mitra Perusahaan</span>
+                            <span class="block text-[10px] text-slate-400 truncate max-w-[180px]">{{ auth()->user()->displayCompanyOrName() }}</span>
+                        </div>
                     </a>
 
                     <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi Portal Mitra">
-                        <a href="{{ route('portal.orders.index') }}"
-                           class="px-3.5 py-2 text-sm font-medium transition-colors {{ request()->routeIs('portal.orders.*') ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/8' }}">
-                            Pesanan &amp; Tracking
+                        <a href="{{ route('portal.mitra.dashboard') }}"
+                           class="px-3.5 py-2 text-sm font-medium transition-colors {{ request()->routeIs('portal.mitra.dashboard', 'portal.orders.*') ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/8' }}">
+                            Dashboard Armada
                         </a>
                         <a href="{{ route('portal.vehicles.index') }}"
                            class="px-3.5 py-2 text-sm font-medium transition-colors {{ request()->routeIs('portal.vehicles.*') ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/8' }}">
@@ -42,18 +45,18 @@
                         </a>
                         <a href="{{ route('portal.profile.edit') }}"
                            class="px-3.5 py-2 text-sm font-medium transition-colors {{ request()->routeIs('portal.profile.*') ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/8' }}">
-                            Profil &amp; WA
+                            Profil Perusahaan
                         </a>
                         <a href="{{ route('products.index') }}"
                            class="px-3.5 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/8 transition-colors">
-                            Katalog Publik
+                            Katalog
                         </a>
                     </nav>
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <span class="hidden sm:inline text-xs font-medium text-slate-300 border border-white/10 bg-white/5 px-3 py-1.5">
-                        {{ auth()->user()->name }}
+                    <span class="hidden sm:inline text-xs font-medium text-sky-300 border border-brand-blue/40 bg-brand-blue/10 px-3 py-1.5">
+                        {{ auth()->user()->company_pic_name ?: auth()->user()->displayCompanyOrName() }}
                     </span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -64,23 +67,22 @@
                 </div>
             </div>
 
-            {{-- Mobile subnav --}}
-            <nav class="flex md:hidden items-center gap-2 pb-3 overflow-x-auto text-xs" aria-label="Navigasi Mobile Portal">
-                <a href="{{ route('portal.orders.index') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.orders.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Pesanan</a>
+            <nav class="flex md:hidden items-center gap-2 pb-3 overflow-x-auto text-xs" aria-label="Navigasi Mobile Mitra">
+                <a href="{{ route('portal.mitra.dashboard') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.mitra.dashboard', 'portal.orders.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Dashboard</a>
                 <a href="{{ route('portal.vehicles.index') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.vehicles.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Garasi Armada</a>
-                <a href="{{ route('portal.bookings.create') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.bookings.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Booking Servis</a>
-                <a href="{{ route('portal.profile.edit') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.profile.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Profil &amp; WA</a>
+                <a href="{{ route('portal.bookings.create') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.bookings.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Booking</a>
+                <a href="{{ route('portal.profile.edit') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.profile.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Profil Perusahaan</a>
                 <a href="{{ route('products.index') }}" class="shrink-0 px-3 py-1.5 bg-white/5 text-slate-300">Katalog</a>
             </nav>
         </div>
     </header>
 
     <main class="flex-1 relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        @if(! auth()->user()->phone_number && ! request()->routeIs('portal.profile.*'))
+        @if((! auth()->user()->company_name || ! auth()->user()->company_address) && ! request()->routeIs('portal.profile.*'))
             <div class="border border-amber-500/40 bg-amber-500/10 px-5 py-3.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-3">
-                <span>Nomor WhatsApp Anda belum terisi. Lengkapi nomor WA agar Admin dapat mengirim notifikasi progres servis &amp; pembayaran.</span>
+                <span>Data profil perusahaan (Nama &amp; Alamat Perusahaan) belum lengkap untuk penagihan bulanan.</span>
                 <a href="{{ route('portal.profile.edit') }}" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-1.5">
-                    Lengkapi Nomor WA →
+                    Lengkapi Profil Perusahaan →
                 </a>
             </div>
         @endif

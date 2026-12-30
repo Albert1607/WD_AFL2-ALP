@@ -47,10 +47,15 @@
                            class="hidden sm:inline-flex items-center gap-2 glass-card px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/12 transition-colors">
                             Admin Panel
                         </a>
-                    @else
-                        <a href="{{ route('portal.orders.index') }}"
+                    @elseif(auth()->user()->isMitra())
+                        <a href="{{ route('portal.mitra.dashboard') }}"
                            class="hidden sm:inline-flex items-center gap-2 glass-card px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/12 transition-colors">
-                            Portal Pelanggan
+                            Portal Mitra
+                        </a>
+                    @else
+                        <a href="{{ route('portal.client.dashboard') }}"
+                           class="hidden sm:inline-flex items-center gap-2 glass-card px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/12 transition-colors">
+                            Dashboard Saya
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline">
@@ -110,9 +115,13 @@
                     <a href="{{ route('admin.dashboard') }}" class="px-4 py-3 text-sm font-semibold text-brand-blue hover:bg-white/8">
                         Admin Panel
                     </a>
+                @elseif(auth()->user()->isMitra())
+                    <a href="{{ route('portal.mitra.dashboard') }}" class="px-4 py-3 text-sm font-semibold text-brand-blue hover:bg-white/8">
+                        Portal Mitra
+                    </a>
                 @else
-                    <a href="{{ route('portal.orders.index') }}" class="px-4 py-3 text-sm font-semibold text-brand-blue hover:bg-white/8">
-                        Portal Pelanggan
+                    <a href="{{ route('portal.client.dashboard') }}" class="px-4 py-3 text-sm font-semibold text-brand-blue hover:bg-white/8">
+                        Dashboard Saya
                     </a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">

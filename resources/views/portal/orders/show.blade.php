@@ -1,6 +1,6 @@
-@extends('layouts.portal')
+@extends(auth()->user()->portalLayout())
 
-@section('title', 'Detail Order ' . $sale->orderCode() . ' – Portal Mitra KPM')
+@section('title', 'Detail Order ' . $sale->orderCode() . ' – ' . config('bengkel.name'))
 
 @section('content')
 @php

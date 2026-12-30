@@ -70,8 +70,9 @@ class AllViewsSmokeTest extends TestCase
             $this->actingAs($admin)->get($url)->assertOk();
         }
 
-        // Customer Mitra Portal views
-        $portalUrls = [
+        // Mitra Perusahaan Portal views
+        $mitraUrls = [
+            route('portal.mitra.dashboard'),
             route('portal.orders.index'),
             route('portal.orders.show', $mitraSale),
             route('portal.bookings.create'),
@@ -81,13 +82,28 @@ class AllViewsSmokeTest extends TestCase
             route('portal.profile.edit'),
         ];
 
-        foreach ($portalUrls as $url) {
+        foreach ($mitraUrls as $url) {
             $this->actingAs($mitra)->get($url)->assertOk();
+        }
+
+        // Personal Client Portal views
+        $client = User::where('username', 'budi_santoso')->firstOrFail();
+        $clientUrls = [
+            route('portal.client.dashboard'),
+            route('portal.orders.index'),
+            route('portal.bookings.create'),
+            route('portal.vehicles.index'),
+            route('portal.profile.edit'),
+        ];
+
+        foreach ($clientUrls as $url) {
+            $this->actingAs($client)->get($url)->assertOk();
         }
 
         // Guest auth pages
         $this->post(route('logout'));
         $this->get(route('login'))->assertOk();
         $this->get(route('register'))->assertOk();
+        $this->get(route('register', ['type' => 'mitra']))->assertOk();
     }
 }

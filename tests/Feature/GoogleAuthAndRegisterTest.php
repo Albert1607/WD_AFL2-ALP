@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CustomerType;
 use App\Enums\UserRole;
 use App\Models\Product;
 use App\Models\User;
@@ -162,5 +163,78 @@ class GoogleAuthAndRegisterTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame('085511223344', $user2->fresh()->phone_number);
+    }
+
+    public function test_mitra_must_register_with_manual_email_and_company_details_and_cannot_use_google_login(): void
+    {
+        // Mitra registration requires company_name, company_address, company_pic_name
+        $this->from(route('register', ['type' => 'mitra']))
+            ->post(route('register.store'), [
+                'account_type' => 'MITRA',
+                'email' => 'finance@logistikbaru.co.id',
+                'phone_number' => '081299998888',
+                'password' => 'secret123',
+                'password_confirmation' => 'secret123',
+            ])
+            ->assertSessionHasErrors(['company_name', 'company_address', 'company_pic_name']);
+
+        // Complete Mitra registration succeeds and lands on Mitra Dashboard
+        $this->post(route('register.store'), [
+            'account_type' => 'MITRA',
+            'company_name' => 'PT Logistik Baru Sejahtera',
+            'company_address' => 'Jl. Raya Industri No. 99, Gresik',
+            'company_pic_name' => 'Siti Aminah (Akuntan)',
+            'company_npwp' => '01.999.888.7-612.000',
+            'email' => 'finance@logistikbaru.co.id',
+            'phone_number' => '081299998888',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect(route('portal.mitra.dashboard'));
+
+        $mitra = User::where('email', 'finance@logistikbaru.co.id')->firstOrFail();
+        $this->assertSame(CustomerType::Mitra, $mitra->customer_type);
+        $this->assertSame('PT Logistik Baru Sejahtera', $mitra->company_name);
+
+        // Mitra sees dedicated Mitra Dashboard (not Client Dashboard)
+        $this->actingAs($mitra)
+            ->get(route('portal.mitra.dashboard'))
+            ->assertOk()
+            ->assertSee('Portal Mitra Perusahaan')
+            ->assertSee('PT Logistik Baru Sejahtera')
+            ->assertSee('Jl. Raya Industri No. 99, Gresik')
+            ->assertSee('Sisa Tagihan Bulan Ini');
+
+        // Mitra hitting client dashboard is redirected to Mitra dashboard
+        $this->actingAs($mitra)
+            ->get(route('portal.client.dashboard'))
+            ->assertRedirect(route('portal.mitra.dashboard'));
+
+        // Personal client hitting Mitra dashboard is redirected to Client dashboard
+        $client = User::factory()->customer()->create();
+        $this->actingAs($client)
+            ->get(route('portal.mitra.dashboard'))
+            ->assertRedirect(route('portal.client.dashboard'));
+        $this->actingAs($client)
+            ->get(route('portal.client.dashboard'))
+            ->assertOk()
+            ->assertSee('Portal Pelanggan')
+            ->assertDontSee('Rekonsiliasi Akuntan Perusahaan');
+
+        // Mitra attempting Google login is blocked
+        $this->post(route('logout'));
+        $mitraGoogle = (new SocialiteUser)->map([
+            'id' => 'google-mitra-blocked',
+            'name' => 'PT Logistik Baru',
+            'email' => 'finance@logistikbaru.co.id',
+        ]);
+
+        $provider = Mockery::mock(Provider::class);
+        $provider->shouldReceive('user')->once()->andReturn($mitraGoogle);
+        Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+
+        $this->get(route('auth.google.callback'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('username');
+        $this->assertGuest();
     }
 }

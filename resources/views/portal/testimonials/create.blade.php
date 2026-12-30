@@ -1,4 +1,4 @@
-@extends('layouts.portal')
+@extends(auth()->user()->portalLayout())
 
 @section('title', 'Tulis Testimoni – ' . $sale->orderCode())
 

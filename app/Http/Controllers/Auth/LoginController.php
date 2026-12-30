@@ -62,7 +62,11 @@ class LoginController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        return redirect()->intended(route('portal.orders.index'));
+        if ($user->isMitra()) {
+            return redirect()->intended(route('portal.mitra.dashboard'));
+        }
+
+        return redirect()->intended(route('portal.client.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse

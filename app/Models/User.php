@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CustomerType;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -22,6 +23,7 @@ class User extends Authenticatable
     /** @var array<string, mixed> */
     protected $attributes = [
         'role' => UserRole::Customer->value,
+        'customer_type' => CustomerType::Personal->value,
     ];
 
     protected $fillable = [
@@ -30,6 +32,10 @@ class User extends Authenticatable
         'google_id',
         'password',
         'name',
+        'company_name',
+        'company_address',
+        'company_pic_name',
+        'company_npwp',
         'phone_number',
         'avatar',
     ];
@@ -48,6 +54,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'customer_type' => CustomerType::class,
         ];
     }
 
@@ -61,10 +68,40 @@ class User extends Authenticatable
         return $this->role === UserRole::Customer;
     }
 
+    public function isMitra(): bool
+    {
+        return $this->isCustomer() && $this->customer_type === CustomerType::Mitra;
+    }
+
+    public function isPersonalCustomer(): bool
+    {
+        return $this->isCustomer() && $this->customer_type === CustomerType::Personal;
+    }
+
+    public function portalLayout(): string
+    {
+        return $this->isMitra() ? 'layouts.portal' : 'layouts.client';
+    }
+
+    public function displayCompanyOrName(): string
+    {
+        if ($this->isMitra() && $this->company_name) {
+            return $this->company_name;
+        }
+
+        return $this->name;
+    }
+
     #[Scope]
     protected function customers(Builder $query): Builder
     {
         return $query->where('role', UserRole::Customer);
+    }
+
+    #[Scope]
+    protected function mitras(Builder $query): Builder
+    {
+        return $query->where('role', UserRole::Customer)->where('customer_type', CustomerType::Mitra);
     }
 
     #[Scope]
