@@ -37,6 +37,7 @@ class BookingController extends Controller
         $validated = $request->validate([
             'vehicle_id' => ['required', 'integer', 'exists:vehicles,vehicle_id'],
             'booking_date' => ['required', 'date', 'after_or_equal:today'],
+            'phone_number' => ['nullable', 'string', 'max:30'],
             'complaint' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,product_id'],
@@ -48,6 +49,10 @@ class BookingController extends Controller
             'booking_date.after_or_equal' => 'Tanggal booking tidak boleh di masa lalu.',
             'items.required' => 'Pilih minimal 1 jasa servis atau sparepart.',
         ]);
+
+        if (! empty($validated['phone_number']) && ! $request->user()->phone_number) {
+            $request->user()->update(['phone_number' => $validated['phone_number']]);
+        }
 
         $vehicle = Vehicle::findOrFail($validated['vehicle_id']);
 

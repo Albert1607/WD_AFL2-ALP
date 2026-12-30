@@ -39,7 +39,7 @@
                 @endforeach
             </nav>
 
-            {{-- CTA + Auth (when logged in) + hamburger --}}
+            {{-- CTA + Auth + hamburger --}}
             <div class="flex items-center gap-3">
                 @auth
                     @if(auth()->user()->isAdmin())
@@ -50,7 +50,7 @@
                     @else
                         <a href="{{ route('portal.orders.index') }}"
                            class="hidden sm:inline-flex items-center gap-2 glass-card px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/12 transition-colors">
-                            Portal Mitra
+                            Portal Pelanggan
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline">
@@ -60,6 +60,11 @@
                             Keluar
                         </button>
                     </form>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="hidden sm:inline-flex items-center gap-2 glass-card px-4 py-2 text-sm font-semibold text-white hover:bg-white/12 transition-colors">
+                        Masuk
+                    </a>
                 @endauth
 
                 <a href="https://wa.me/{{ $wa }}?text={{ $waMsg }}"
@@ -107,7 +112,7 @@
                     </a>
                 @else
                     <a href="{{ route('portal.orders.index') }}" class="px-4 py-3 text-sm font-semibold text-brand-blue hover:bg-white/8">
-                        Portal Mitra
+                        Portal Pelanggan
                     </a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
@@ -116,6 +121,10 @@
                         Keluar
                     </button>
                 </form>
+            @else
+                <a href="{{ route('login') }}" class="px-4 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/15">
+                    Masuk / Daftar
+                </a>
             @endauth
 
             <a href="https://wa.me/{{ $wa }}?text={{ $waMsg }}"

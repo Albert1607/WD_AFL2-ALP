@@ -14,13 +14,16 @@ use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialControll
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VehicleController as AdminVehicleController;
 use App\Http\Controllers\Admin\VehicleModelController as AdminVehicleModelController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\Portal\BookingController as PortalBookingController;
 use App\Http\Controllers\Portal\OrderController as PortalOrderController;
 use App\Http\Controllers\Portal\PaymentController as PortalPaymentController;
+use App\Http\Controllers\Portal\ProfileController as PortalProfileController;
 use App\Http\Controllers\Portal\TestimonialController as PortalTestimonialController;
 use App\Http\Controllers\Portal\VehicleController as PortalVehicleController;
 use App\Http\Controllers\ProductController;
@@ -47,12 +50,20 @@ Route::get('/storage/{folder}/{filename}', [ProductController::class, 'serveStor
 Route::get('/testimoni', [TestimoniController::class, 'index'])->name('testimoni.index');
 Route::get('/kontak', [PageController::class, 'kontak'])->name('kontak');
 
-// ─── Authentication (W-03: direct /login route, hidden from public navbar) ──
+// ─── Authentication & Google OAuth (W-03) ───────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:login')
         ->name('login.store');
+
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('register.store');
+
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])
@@ -85,6 +96,9 @@ Route::prefix('portal')
 
         Route::get('/orders/{sale}/testimonial', [PortalTestimonialController::class, 'create'])->name('testimonials.create');
         Route::post('/orders/{sale}/testimonial', [PortalTestimonialController::class, 'store'])->name('testimonials.store');
+
+        Route::get('/profile', [PortalProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [PortalProfileController::class, 'update'])->name('profile.update');
     });
 
 // ─── Admin Management System (W-04, W-05, W-07, W-09–W-16) ──────────────────

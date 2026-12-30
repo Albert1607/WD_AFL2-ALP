@@ -28,7 +28,7 @@ class CompanyProfileTest extends TestCase
         $response->assertSee('4.8');
         $response->assertSee('Toyota');
         $response->assertSee('Shell');
-        $response->assertDontSee(route('login'), false);
+        $response->assertSee(route('login'), false);
     }
 
     public function test_public_catalog_filters_by_type_category_and_search_with_pagination(): void
@@ -79,6 +79,7 @@ class CompanyProfileTest extends TestCase
         $detail->assertOk();
         $detail->assertSee('Ganti Oli Mesin');
         $detail->assertSee('Estimasi Durasi');
+        $detail->assertSee('Booking Servis Sekarang');
         $detail->assertSee('wa.me/');
 
         $kontak = $this->get(route('kontak'));

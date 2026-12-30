@@ -51,6 +51,13 @@
                 </div>
             </div>
 
+            @if(! auth()->user()->phone_number)
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Nomor WhatsApp Anda (untuk notifikasi servis)</label>
+                    <input type="tel" name="phone_number" value="{{ old('phone_number') }}" required placeholder="08xxxxxxxxxx" class="w-full bg-white/5 border border-amber-500/40 px-3 py-2.5 text-sm text-white">
+                </div>
+            @endif
+
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Pilih Jasa Servis &amp; Sparepart</label>

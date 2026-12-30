@@ -40,6 +40,10 @@
                            class="px-3.5 py-2 text-sm font-medium transition-colors {{ request()->routeIs('portal.bookings.*') ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/8' }}">
                             Booking Servis
                         </a>
+                        <a href="{{ route('portal.profile.edit') }}"
+                           class="px-3.5 py-2 text-sm font-medium transition-colors {{ request()->routeIs('portal.profile.*') ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/8' }}">
+                            Profil &amp; WA
+                        </a>
                         <a href="{{ route('products.index') }}"
                            class="px-3.5 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/8 transition-colors">
                             Katalog Publik
@@ -65,12 +69,22 @@
                 <a href="{{ route('portal.orders.index') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.orders.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Pesanan</a>
                 <a href="{{ route('portal.vehicles.index') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.vehicles.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Garasi Armada</a>
                 <a href="{{ route('portal.bookings.create') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.bookings.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Booking Servis</a>
+                <a href="{{ route('portal.profile.edit') }}" class="shrink-0 px-3 py-1.5 {{ request()->routeIs('portal.profile.*') ? 'bg-brand-blue text-white' : 'bg-white/5 text-slate-300' }}">Profil &amp; WA</a>
                 <a href="{{ route('products.index') }}" class="shrink-0 px-3 py-1.5 bg-white/5 text-slate-300">Katalog</a>
             </nav>
         </div>
     </header>
 
     <main class="flex-1 relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        @if(! auth()->user()->phone_number && ! request()->routeIs('portal.profile.*'))
+            <div class="border border-amber-500/40 bg-amber-500/10 px-5 py-3.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <span>Nomor WhatsApp Anda belum terisi. Lengkapi nomor WA agar Admin dapat mengirim notifikasi progres servis &amp; pembayaran.</span>
+                <a href="{{ route('portal.profile.edit') }}" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-1.5">
+                    Lengkapi Nomor WA →
+                </a>
+            </div>
+        @endif
+
         @if(session('success'))
             <div class="border border-emerald-500/40 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-300 flex flex-wrap items-center justify-between gap-3" role="status">
                 <span>{{ session('success') }}</span>

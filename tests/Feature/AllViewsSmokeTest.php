@@ -78,10 +78,16 @@ class AllViewsSmokeTest extends TestCase
             route('portal.vehicles.index'),
             route('portal.vehicles.edit', $vehicle),
             route('portal.vehicles.history', $vehicle),
+            route('portal.profile.edit'),
         ];
 
         foreach ($portalUrls as $url) {
             $this->actingAs($mitra)->get($url)->assertOk();
         }
+
+        // Guest auth pages
+        $this->post(route('logout'));
+        $this->get(route('login'))->assertOk();
+        $this->get(route('register'))->assertOk();
     }
 }

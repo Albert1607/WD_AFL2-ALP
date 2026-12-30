@@ -81,16 +81,16 @@
             </div>
 
             <div class="flex flex-wrap gap-3 pt-2">
-                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-3 text-sm transition-colors">
-                    Pesan / Konsultasi via WhatsApp
-                </a>
-                @if(auth()->user()?->isCustomer())
+                @if(! auth()->user()?->isAdmin())
                     <a href="{{ route('portal.bookings.create', ['product_id' => $product->product_id]) }}"
-                       class="inline-flex items-center gap-2 glass-card hover:bg-white/12 text-white font-semibold px-6 py-3 text-sm transition-colors">
-                        Booking Servis Online →
+                       class="inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-3 text-sm transition-colors shadow-lg shadow-blue-900/40">
+                        {{ $product->isGoods() ? 'Pesan / Booking Sekarang' : 'Booking Servis Sekarang' }} →
                     </a>
                 @endif
+                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 glass-card hover:bg-white/12 text-white font-semibold px-6 py-3 text-sm transition-colors">
+                    Konsultasi via WhatsApp
+                </a>
             </div>
         </div>
     </div>
